@@ -290,6 +290,7 @@ class AuthServiceMockTest {
   @Test
   @Order(21)
   @DisplayName("토큰 재발급 - 회원 번호, authTime 이 없는 이전 형식 토큰은 만료 처리")
+  @SuppressWarnings("PMD.ReplaceJavaUtilDate") // JJWT ClaimsBuilder.expiration 은 java.util.Date 만 받는다
   void refresh_legacyTokenWithoutAuthTime() {
     // given
     AuthDto.RefreshRequest request = AuthDto.RefreshRequest.builder()
@@ -307,6 +308,7 @@ class AuthServiceMockTest {
     verify(redisComponent, never()).compareAndSet(any(), any(), any(), anyLong(), any());
   }
 
+  @SuppressWarnings("PMD.ReplaceJavaUtilDate") // JJWT ClaimsBuilder.expiration 은 java.util.Date 만 받는다
   private static Claims claims(String subject, String jti, long validForMs) {
     return Jwts.claims()
         .subject(subject)

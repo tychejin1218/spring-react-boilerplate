@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+@SuppressWarnings("PMD.AvoidUsingHardCodedIP") // IP 는 키 생성 규칙을 검증하기 위한 테스트 데이터다
 class RedisKeysTest {
 
   @Test
