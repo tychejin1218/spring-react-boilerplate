@@ -1,4 +1,5 @@
 # Main 데이터베이스 설정 (AWS RDS MySQL)
+# username/password 는 ENC(...) 암호문으로 적는다. 복호화 비밀번호는 environment-stg.yml 의 jasypt.encryptor.password 참고
 main:
   # 데이터 소스 설정 (데이터베이스 연결을 관리하는 HikariCP 관련 설정 포함)
   datasource:

@@ -57,3 +57,8 @@ Thumbs.db
 
 # Claude Code 개인 설정 (각자 다름)
 .claude/settings.local.json
+
+# 환경변수 파일 (실제 값은 커밋하지 않는다. 예시 파일만 커밋)
+.env
+.env.*
+!.env.example

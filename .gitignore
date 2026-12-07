@@ -6,3 +6,10 @@
 
 # Claude Code 개인 설정 (각자 다름)
 .claude/settings.local.json
+
+# 환경변수 파일 (실제 값은 커밋하지 않는다. 예시 파일만 커밋)
+.env
+.env.*
+!.env.example
+# FE 는 공개 값만 담은 react-boilerplate/env/.env.{mode} 를 커밋한다 (.env.*.local 은 react-boilerplate/.gitignore 가 막는다)
+!react-boilerplate/env/.env.*

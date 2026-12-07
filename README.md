@@ -97,8 +97,10 @@ cd spring-react-boilerplate/react-boilerplate && claude
 스킬은 절차가 길거나 도구를 묶는 작업(정적 분석, 생성, 테스트 생성, QA)에만 두고, 리뷰나 설명처럼 말로 시켜도 되는 작업은 `.claude/rules/` 의 규칙에 맡깁니다.
 파일을 만드는 스킬은 Claude 가 상황에 맞게 제안하되 실행 전에 승인 대화상자가 뜹니다(`skill-confirm.sh` hook). `/qa-scenario` 만 직접 실행합니다.
 
-`.claude/settings.json` 의 `permissions.deny` 는 비밀이 들어갈 수 있는 파일(`.env.local`, `.env.*.local`, `*.pem`, `*.key`, prd 설정)과 빌드 산출물만 막습니다.
-커밋된 설정 파일(`react-boilerplate/env/.env.dev` 등, BE 의 dev/stg yml)은 환경변수 이름과 공개 값만 담고 있어 막지 않습니다.
+`.claude/settings.json` 의 `permissions.deny` 는 비밀이 들어갈 수 있는 파일(`.env`, `.env.*`, `*.pem`, `*.key` 등, BE 의 dev/stg/prd yml)과 빌드 산출물을 Claude 가 읽지 못하게 막습니다.
+BE 의 dev/stg/prd yml 은 이제 비밀값 없이 환경변수 이름(`${JWT_SECRET}` 등)과 `ENC(...)` 암호문만 담고 있지만, 배포 담당자가 실수로 값을 적어 넣을 수 있어 계속 막아 둡니다.
+FE 의 `react-boilerplate/env/.env.dev` 등은 공개 값만 담아 커밋하지만 `.env.*` 패턴에 걸려 함께 막힙니다.
+예전 커밋의 dev/stg yml 에 들어 있던 JWT 서명 키는 git 히스토리에 남아 있으므로 실제 서비스에서는 새 키를 생성해 환경변수로 주입합니다.
 
 두 프로젝트는 REST API로 연동됩니다. API 스펙 변경 시 백엔드에서 먼저 수정하고 프론트엔드에 반영하는 순서로 작업합니다.
 
@@ -141,4 +143,4 @@ sed -i '' 's#/../.claude/hooks/#/.claude/hooks/#g' .claude/settings.json
 | FE 화면 이름 | `React Boilerplate` | `index.html` 의 `<title>`, `src/app/layout/Layout.tsx` 상단 바, `src/app/pages/HomePage.tsx` 문구 |
 | CI 경로 필터 | `springboot-boilerplate/**`, `react-boilerplate/**` | `.github/workflows/*.yml` (디렉토리 이름을 바꿀 때만) |
 
-JWT 비밀키, Jasypt 비밀번호, DB 비밀번호는 이름이 아니라 비밀값이므로 prd 에서는 환경변수로 넣습니다 (`environment-prd.yml`, `datasource-prd.yml` 은 환경변수 이름만 담고 있습니다).
+JWT 비밀키, Jasypt 비밀번호, DB 비밀번호는 이름이 아니라 비밀값이므로 dev/stg/prd 에서는 환경변수로 넣습니다 (`environment-{dev,stg,prd}.yml`, `datasource-prd.yml` 은 환경변수 이름만 담고 있고, 목록은 `springboot-boilerplate/.env.example` 에 있습니다).

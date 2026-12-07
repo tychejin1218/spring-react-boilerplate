@@ -10,7 +10,7 @@ JWT 인증, Redis 캐시, JPA/QueryDSL/MyBatis 다중 데이터 접근, Read/Wri
 
 | 분류 | 기술 |
 |------|------|
-| 언어 / 프레임워크 | Java 25, Spring Boot 4.1.2 |
+| 언어 / 프레임워크 | Java 25, Spring Boot 4.2.0 |
 | 빌드 | Gradle 9.3.0 |
 | 데이터베이스 | MySQL 8.0+ (Read/Write 분리, AWS RDS Aurora 는 선택) |
 | ORM / 쿼리 | JPA + QueryDSL 7.7 (OpenFeign fork) + MyBatis 4.1.0 |
@@ -143,12 +143,26 @@ src/main/resources/
         └── environment-prd.yml
 ```
 
+**필수 환경변수 (dev/stg/prd)**
+
+비밀값은 저장소에 두지 않습니다. dev/stg/prd yml 은 `${ENV_VAR}` 형태로 이름만 담고 기본값이 없어, 환경변수가 없으면 앱이 시작하지 않습니다.
+변수 목록은 [`.env.example`](./.env.example) 에 있습니다 (`.env` 는 `.gitignore` 대상이라 커밋되지 않습니다).
+
+| 환경 변수 | 필요한 프로파일 | 설명 |
+|---------|--------------|------|
+| `JWT_SECRET` | dev, stg, prd | JWT 서명 키. 32바이트 이상 랜덤 (예: `openssl rand -base64 48`) |
+| `JASYPT_ENCRYPTOR_PASSWORD` | dev, stg | `datasource-{profile}.yml` 의 `ENC(...)` 복호화 비밀번호 |
+| `MAIN_DATASOURCE_*`, `REDIS_CLUSTER_NODES`, `CORS_ALLOWED_ORIGINS`, `AWS_S3_BUCKET_NAME` | prd | DB, Redis, CORS, S3 설정 |
+
+> 예전 커밋의 dev/stg yml 에는 JWT 서명 키가 평문으로 들어 있었고, 그 값은 git 히스토리에 그대로 남아 있습니다.
+> 이 저장소를 실제 서비스에 쓴다면 그 키를 재사용하지 말고 새로 생성한 키를 환경변수로 주입하세요.
+
 **주요 환경 변수**
 
 | 환경 변수 | 설명 | 기본값 (local) |
 |---------|------|--------------|
-| `JASYPT_ENCRYPTOR_PASSWORD` | Jasypt 암호화 비밀번호 | `local-default` |
-| `jwt.secret` | JWT 서명 키 (256비트 이상) | `environment-local.yml` 참조 |
+| `JASYPT_ENCRYPTOR_PASSWORD` | Jasypt 암호화 비밀번호. dev/stg 필수 | `local-default` (로컬 전용) |
+| `jwt.secret` (`JWT_SECRET`) | JWT 서명 키 (32바이트 이상). dev/stg/prd 필수 | 로컬 전용 더미 키 (`environment-local.yml`) |
 | `jwt.access-token-validity-ms` | Access Token 유효 기간. 미활동 만료보다 짧아야 함 | `900000` (15분) |
 | `jwt.session-idle-timeout-ms` (`JWT_SESSION_IDLE_TIMEOUT_MS`) | 미활동 만료. Refresh Token 의 Redis TTL 이며 재발급마다 연장 | `1800000` (30분) |
 | `jwt.session-absolute-timeout-ms` (`JWT_SESSION_ABSOLUTE_TIMEOUT_MS`) | 최초 로그인 기준 절대 만료. 계속 활동해도 이 시간이 지나면 재로그인 | `43200000` (12시간) |
@@ -278,7 +292,8 @@ QA 시나리오(`docs/qa/scenarios.md`)에서도 해당 기능 시나리오를 �
 
 ## Jasypt 암호화
 
-`environment-{profile}.yml`에 민감한 값을 `ENC(암호문)` 형태로 저장합니다.
+`datasource-{profile}.yml` 의 DB 계정처럼 yml 에 남겨야 하는 민감한 값은 `ENC(암호문)` 형태로 저장합니다.
+JWT 서명 키처럼 환경변수로 주입하는 값은 암호화해서 커밋하지 말고 환경변수로만 넣습니다.
 
 ### 새 ENC() 값 생성
 
@@ -296,12 +311,13 @@ QA 시나리오(`docs/qa/scenarios.md`)에서도 해당 기능 시나리오를 �
 ### yml에 적용
 
 ```yaml
-jwt:
-  secret: ENC(XXXXXXXXXXXXXXXX...)
+main:
+  datasource:
+    username: ENC(XXXXXXXXXXXXXXXX...)
 ```
 
-> 로컬 기본 비밀번호: `local-default`
-> 운영 환경에서는 `JASYPT_ENCRYPTOR_PASSWORD` 환경변수로 주입합니다.
+> 로컬 기본 비밀번호: `local-default` (로컬 전용. `environment-local.yml` 의 기본값)
+> dev/stg 는 기본값이 없으므로 `JASYPT_ENCRYPTOR_PASSWORD` 환경변수로 반드시 주입합니다.
 
 ---
 

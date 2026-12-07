@@ -3,9 +3,17 @@
 cors:
   allowed-origins: ${CORS_ALLOWED_ORIGINS:https://your-dev-frontend-domain}
 
+# Jasypt 설정 (datasource-dev.yml 의 ENC(...) 값 복호화)
+jasypt:
+  encryptor:
+    bean: jasyptStringEncryptor
+    # 필수. 환경변수 JASYPT_ENCRYPTOR_PASSWORD 로 주입
+    password: ${JASYPT_ENCRYPTOR_PASSWORD}
+
 # JWT 설정
 jwt:
-  secret: change-me-dev-jwt-secret-key-must-be-at-least-256-bits-long
+  # 필수. 환경변수 JWT_SECRET 로 주입 (32바이트 이상 랜덤, 예: openssl rand -base64 48)
+  secret: ${JWT_SECRET}
   access-token-validity-ms: 900000     # 15분 (jwt.session-idle-timeout-ms 30분보다 짧게)
   # 미활동 만료, 절대 만료는 application.yml 의 jwt.session-* 기본값(30분, 12시간)을 쓴다
 

@@ -2,7 +2,7 @@
 
 Spring Boot 백엔드 API 서비스
 
-- **Java 25** / **Spring Boot 4.1.2** / **Gradle 9.3.0**
+- **Java 25** / **Spring Boot 4.2.0** / **Gradle 9.3.0**
 - **DB**: MySQL 8.0+ - Read/Write 분리 (`LazyConnectionDataSourceProxy`, AWS RDS Aurora 는 선택)
 - **ORM/Query**: JPA + QueryDSL 7.7 (OpenFeign fork, 패키지명은 com.querydsl 그대로) + MyBatis 4.1.0
 - **캐시**: Redis (AWS ElastiCache 클러스터는 선택)
