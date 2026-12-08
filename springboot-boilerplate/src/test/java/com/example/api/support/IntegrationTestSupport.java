@@ -40,7 +40,7 @@ public abstract class IntegrationTestSupport {
           MountableFile.forHostPath("docker/init.sql"),
           "/docker-entrypoint-initdb.d/init.sql")
       // 초기화용 임시 서버(port: 0)가 아니라 실제 서버가 3306 에서 뜰 때까지 기다린다
-      .waitingFor(Wait.forLogMessage(".*ready for connections.*port: 3306.*", 1));
+      .waitingFor(Wait.forLogMessage(".*mysqld: ready for connections.*port: 3306\\s.*", 1));
 
   private static final GenericContainer<?> REDIS = new GenericContainer<>("redis:7.0")
       .withExposedPorts(REDIS_PORT);
