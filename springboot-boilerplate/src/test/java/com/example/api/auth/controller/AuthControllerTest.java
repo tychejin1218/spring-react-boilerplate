@@ -12,6 +12,7 @@ import com.example.api.auth.dto.AuthDto;
 import com.example.api.auth.service.AuthService;
 import com.example.api.common.exception.ApiException;
 import com.example.api.common.type.ApiStatus;
+import com.example.api.support.IntegrationTestSupport;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.MethodOrderer;
@@ -35,7 +36,7 @@ import tools.jackson.databind.ObjectMapper;
 @ActiveProfiles("local")
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 @DisplayName("인증 컨트롤러 테스트")
-class AuthControllerTest {
+class AuthControllerTest extends IntegrationTestSupport {
 
   @Autowired
   private WebApplicationContext wac;

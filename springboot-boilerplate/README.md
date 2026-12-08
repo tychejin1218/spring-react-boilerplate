@@ -264,6 +264,9 @@ QA 시나리오(`docs/qa/scenarios.md`)에서도 해당 기능 시나리오를 �
 
 ## 테스트 실행
 
+`@SpringBootTest` 통합 테스트는 `support/IntegrationTestSupport` 를 상속하며, Testcontainers 로 MySQL, Redis 컨테이너를 띄워 실행합니다.
+`docker compose up` 없이 Docker 만 실행 중이면 되고, 스키마와 시드 데이터는 `docker/init.sql` 로 만듭니다.
+
 ```bash
 # 테스트 실행
 ./gradlew test

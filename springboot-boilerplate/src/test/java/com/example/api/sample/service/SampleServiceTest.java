@@ -7,6 +7,7 @@ import com.example.api.common.exception.ApiException;
 import com.example.api.domain.entity.Member;
 import com.example.api.domain.repository.MemberRepository;
 import com.example.api.sample.dto.SampleDto;
+import com.example.api.support.IntegrationTestSupport;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.BeforeEach;
@@ -29,7 +30,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 @DisplayName("샘플 서비스 통합 테스트")
-class SampleServiceTest {
+class SampleServiceTest extends IntegrationTestSupport {
 
   @Autowired
   private SampleService sampleService;

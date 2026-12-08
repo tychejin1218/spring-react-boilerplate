@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.example.api.domain.entity.Member;
 import com.example.api.domain.repository.MemberRepository;
 import com.example.api.sample.dto.SampleDto;
+import com.example.api.support.IntegrationTestSupport;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.BeforeEach;
@@ -27,7 +28,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 @DisplayName("샘플 MyBatis 매퍼 테스트")
-class SampleMapperTest {
+class SampleMapperTest extends IntegrationTestSupport {
 
   @Autowired
   private SampleMapper sampleMapper;

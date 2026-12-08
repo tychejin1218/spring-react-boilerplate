@@ -62,6 +62,8 @@ dependencies {
     annotationProcessor 'org.springframework.boot:spring-boot-configuration-processor'
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testImplementation 'org.springframework.security:spring-security-test'
+    // Testcontainers 2.x (Spring Boot 관리 버전) — 통합 테스트용 MySQL, Redis 컨테이너
+    testImplementation 'org.testcontainers:testcontainers'
     runtimeOnly 'org.springframework.boot:spring-boot-starter-tomcat'
 
     // Jasypt

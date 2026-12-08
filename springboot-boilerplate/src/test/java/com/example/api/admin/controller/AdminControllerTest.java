@@ -8,6 +8,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.example.api.admin.service.AdminService;
+import com.example.api.support.IntegrationTestSupport;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -30,7 +31,7 @@ import org.springframework.web.context.WebApplicationContext;
 @SpringBootTest
 @ActiveProfiles("local")
 @DisplayName("관리자 컨트롤러 테스트")
-class AdminControllerTest {
+class AdminControllerTest extends IntegrationTestSupport {
 
   @Autowired
   private WebApplicationContext wac;

@@ -8,6 +8,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.example.api.support.IntegrationTestSupport;
 import com.example.api.user.dto.UserDto;
 import com.example.api.user.service.UserService;
 import java.util.Collections;
@@ -33,7 +34,7 @@ import org.springframework.web.context.WebApplicationContext;
 @ActiveProfiles("local")
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 @DisplayName("회원 컨트롤러 테스트")
-class UserControllerTest {
+class UserControllerTest extends IntegrationTestSupport {
 
   @Autowired
   private WebApplicationContext wac;

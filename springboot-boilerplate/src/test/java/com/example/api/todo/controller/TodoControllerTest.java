@@ -17,6 +17,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.example.api.common.exception.ApiException;
 import com.example.api.common.response.PageResponse;
 import com.example.api.common.type.ApiStatus;
+import com.example.api.support.IntegrationTestSupport;
 import com.example.api.todo.dto.TodoDto;
 import com.example.api.todo.service.TodoService;
 import java.util.Collections;
@@ -45,7 +46,7 @@ import tools.jackson.databind.ObjectMapper;
 @ActiveProfiles("local")
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 @DisplayName("할 일 컨트롤러 테스트")
-class TodoControllerTest {
+class TodoControllerTest extends IntegrationTestSupport {
 
   @Autowired
   private WebApplicationContext wac;

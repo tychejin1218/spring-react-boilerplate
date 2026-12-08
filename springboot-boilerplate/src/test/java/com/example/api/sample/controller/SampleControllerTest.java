@@ -8,6 +8,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.example.api.sample.dto.SampleDto;
 import com.example.api.sample.service.SampleService;
+import com.example.api.support.IntegrationTestSupport;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -30,7 +31,7 @@ import org.springframework.web.context.WebApplicationContext;
 @ActiveProfiles("local")
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 @DisplayName("샘플 컨트롤러 테스트")
-class SampleControllerTest {
+class SampleControllerTest extends IntegrationTestSupport {
 
   @Autowired
   private WebApplicationContext wac;

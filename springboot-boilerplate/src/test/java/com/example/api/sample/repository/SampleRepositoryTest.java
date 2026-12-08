@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.example.api.domain.entity.Member;
 import com.example.api.domain.repository.MemberRepository;
 import com.example.api.sample.dto.SampleDto;
+import com.example.api.support.IntegrationTestSupport;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -26,7 +27,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 @DisplayName("샘플 QueryDSL 리포지토리 테스트")
-class SampleRepositoryTest {
+class SampleRepositoryTest extends IntegrationTestSupport {
 
   @Autowired
   private SampleRepository sampleRepository;

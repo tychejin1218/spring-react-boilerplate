@@ -31,33 +31,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
-    # @SpringBootTest 는 local 프로파일로 MySQL(3306) / Redis(6379) 에 실제 접속한다.
-    # 환경변수는 springboot-boilerplate/docker-compose.yml 의 mysql 서비스와 동일하게 맞춘다.
-    services:
-      mysql:
-        image: mysql:8.0
-        env:
-          MYSQL_ROOT_PASSWORD: root
-          MYSQL_DATABASE: boilerplate_db
-          MYSQL_USER: boilerplate
-          MYSQL_PASSWORD: boilerplate
-        ports:
-          - 3306:3306
-        options: >-
-          --health-cmd "mysqladmin ping -h 127.0.0.1 -uroot -proot"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 10
-      redis:
-        image: redis:7.0
-        ports:
-          - 6379:6379
-        options: >-
-          --health-cmd "redis-cli ping"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 10
-
+    # @SpringBootTest 는 Testcontainers 로 MySQL / Redis 컨테이너를 직접 띄운다 (러너의 Docker 사용).
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -70,13 +44,6 @@ jobs:
 
       - name: Set up Gradle (캐시 포함)
         uses: gradle/actions/setup-gradle@v4
-
-      # services 에서는 docker-entrypoint-initdb.d 볼륨 마운트가 불가하므로
-      # 컨테이너 안의 mysql 클라이언트로 docker/init.sql 을 직접 실행해 테이블을 생성한다.
-      - name: Initialize MySQL schema (docker/init.sql)
-        run: |
-          docker exec -i ${{ job.services.mysql.id }} \
-            mysql -uroot -proot --default-character-set=utf8mb4 boilerplate_db < docker/init.sql
 
       - name: Checkstyle + PMD
         run: ./gradlew checkstyleMain pmdMain --no-daemon

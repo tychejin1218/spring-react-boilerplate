@@ -56,7 +56,7 @@ git config core.hooksPath .githooks
 GitHub Actions 워크플로(`.github/workflows/`)가 PR 과 `main` 푸시에서 변경된 프로젝트의 품질 게이트를 실행합니다.
 커밋 시점에는 루트 `.githooks/pre-commit` 이 스테이징된 프로젝트의 정적 검사(BE Checkstyle/PMD, FE ESLint/Prettier/tsc)만 빠르게 돌리고, 인프라가 필요한 테스트는 CI 가 맡습니다.
 
-`be-ci.yml` 은 `springboot-boilerplate/**` 변경 시 MySQL/Redis 서비스 컨테이너를 띄워 `./gradlew checkstyleMain pmdMain` 과 `./gradlew test -Pcoverage`(JaCoCo 최소 50%)를 실행하고 커버리지 리포트를 아티팩트로 올립니다.
+`be-ci.yml` 은 `springboot-boilerplate/**` 변경 시 `./gradlew checkstyleMain pmdMain` 과 `./gradlew test -Pcoverage`(JaCoCo 최소 50%)를 실행하고 커버리지 리포트를 아티팩트로 올립니다. 통합 테스트용 MySQL/Redis 는 Testcontainers 가 띄웁니다.
 `fe-ci.yml` 은 `react-boilerplate/**` 변경 시 ESLint, Prettier, `tsc`, Vitest, `build:prd` 를 실행하고 별도 job 에서 Playwright E2E(chromium, MSW 모드)를 실행합니다.
 같은 브랜치에서 새 실행이 시작되면 진행 중인 이전 실행은 자동으로 취소됩니다.
 
