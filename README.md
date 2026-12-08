@@ -1,5 +1,8 @@
 # Spring Boot + React 보일러플레이트
 
+[![BE CI](https://github.com/tychejin1218/spring-react-boilerplate/actions/workflows/be-ci.yml/badge.svg?branch=main)](https://github.com/tychejin1218/spring-react-boilerplate/actions/workflows/be-ci.yml)
+[![FE CI](https://github.com/tychejin1218/spring-react-boilerplate/actions/workflows/fe-ci.yml/badge.svg?branch=main)](https://github.com/tychejin1218/spring-react-boilerplate/actions/workflows/fe-ci.yml)
+
 Spring Boot 백엔드와 React 프론트엔드를 함께 담은 모노레포 (`spring-react-boilerplate`)
 
 ---
