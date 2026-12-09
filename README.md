@@ -35,8 +35,11 @@ spring-react-boilerplate/
 
 ```bash
 cd springboot-boilerplate
-docker-compose up -d
+docker compose up -d
 ```
+
+`docker-compose.yml` 과 `docker/init.sql`, `docker/init-sample.sql` 은 네 보일러플레이트(springboot, spring-webflux, kotlin-springboot, spring-react)가 같은 내용으로 함께 씁니다.
+어느 저장소에서 띄워도 같은 컨테이너를 쓰므로, 이미 떠 있으면 이 단계는 건너뛰어도 됩니다. 앱 포트는 모두 9091 이라 한 번에 하나만 실행합니다.
 
 ### 2. git hook 연결 (클론 후 한 번)
 
@@ -137,8 +140,8 @@ sed -i '' 's#/../.claude/hooks/#/.claude/hooks/#g' .claude/settings.json
 | 구분 | 현재 값 | 위치 |
 |------|---------|------|
 | Java 패키지 | `com.example.api` | `src/main/java`, `src/test/java` 디렉토리와 `package` 선언, `common/constants/Constants.BASE_PACKAGE`, `logback-spring.xml` 의 logger 이름, `resources/mapper/**/*.xml` 의 `namespace`, `build.gradle` 의 `group` |
-| 애플리케이션 이름 | `springboot-boilerplate` | `settings.gradle` 의 `rootProject.name`, `application.yml` 의 `spring.application.name`, `docker-compose.yml` 의 `container_name` 들, `docker/prometheus/prometheus.yml` 의 `job_name`, `config/pmd/custom-ruleset.xml` 의 description |
-| DB 이름과 계정 | `boilerplate_db`, `boilerplate` / `boilerplate` | `docker-compose.yml`, `docker/init.sql` 의 `USE`, `datasource-local.yml`, `.github/workflows/be-ci.yml` 의 MySQL 서비스 환경변수 |
+| 애플리케이션 이름 | `springboot-boilerplate` | `settings.gradle` 의 `rootProject.name`, `application.yml` 의 `spring.application.name`, `docker/prometheus/prometheus.yml` 의 `job_name`, `config/pmd/custom-ruleset.xml` 의 description |
+| DB 이름과 계정 | `boilerplate_db`, `boilerplate` / `boilerplate` | `docker-compose.yml`, `docker-compose.app.yml`, `docker/init.sql` 의 `USE`, `datasource-local.yml`, 테스트의 `support/IntegrationTestSupport` (compose 와 init.sql 은 네 보일러플레이트 공용이라 바꾸면 공용 환경에서 빠진다) |
 | Redis 네임스페이스 | `APP` | `common/type/RedisKeys.NAMESPACE` (Redis 하나를 여러 서비스가 같이 쓸 때 키가 섞이지 않게 서비스 이름으로) |
 | S3 버킷 | `boilerplate-bucket` | `environment-{profile}.yml` 의 `aws.s3.bucket-name`, Swagger 예시 값(`file/dto/FileDto.java` 등), `react-boilerplate/src/mocks/fileHandlers.ts` 의 목업 URL |
 | 메일 발신자와 제목 | `noreply@boilerplate.local`, `[Boilerplate]` | `environment-{profile}.yml` 의 `mail.from`, `auth/service/EmailService.java` 의 `setSubject` |

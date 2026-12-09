@@ -25,7 +25,7 @@ paths:
 ./gradlew test --tests "com.example.api.sample.service.SampleServiceTest"
 ```
 
-> **참고**: 테스트는 `./gradlew test`와 `./gradlew build`에서 항상 실행된다. `-Pcoverage`는 JaCoCo 리포트 생성과 최소 커버리지 검증만 추가로 켠다. `@SpringBootTest` 테스트는 로컬 MySQL/Redis(`docker-compose up -d`)가 떠 있어야 통과한다.
+> **참고**: 테스트는 `./gradlew test`와 `./gradlew build`에서 항상 실행된다. `-Pcoverage`는 JaCoCo 리포트 생성과 최소 커버리지 검증만 추가로 켠다. `@SpringBootTest` 테스트는 `support/IntegrationTestSupport` 를 상속해 Testcontainers 로 MySQL/Redis 를 띄우므로 Docker 만 실행 중이면 된다.
 
 ## 테스트 구조
 

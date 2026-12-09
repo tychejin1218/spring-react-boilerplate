@@ -1,0 +1,56 @@
+# 앱 컨테이너와 모니터링. 공용 인프라(docker-compose.yml) 위에 얹어 쓴다.
+#   docker compose -f docker-compose.yml -f docker-compose.app.yml --profile app up -d --build   : 인프라 + 앱 컨테이너
+#   docker compose -f docker-compose.yml -f docker-compose.app.yml --profile monitoring up -d    : 인프라 + Prometheus(9190), Grafana(3001)
+services:
+  app:
+    profiles: [app]
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: boilerplate-app
+    environment:
+      SPRING_PROFILES_ACTIVE: local
+      SERVER_PORT: 9091
+      # local 프로파일은 localhost 를 가리키므로 컨테이너 안에서는 compose 서비스명으로 재정의
+      MAIN_DATASOURCE_WRITER_JDBC_URL: jdbc:mysql://mysql:3306/boilerplate_db?serverTimezone=UTC&characterEncoding=UTF-8
+      MAIN_DATASOURCE_READER_JDBC_URL: jdbc:mysql://mysql:3306/boilerplate_db?serverTimezone=UTC&characterEncoding=UTF-8
+      REDIS_STAND_ALONE_HOST: redis
+      SPRING_MAIL_HOST: mailhog
+      AWS_S3_ENDPOINT: http://minio:9000  # [예제: file-upload]
+    ports:
+      - "9091:9091"
+    depends_on:
+      - mysql
+      - redis
+      - minio  # [예제: file-upload]
+      - mailhog
+
+  prometheus:
+    profiles: [monitoring]
+    image: prom/prometheus:latest
+    container_name: boilerplate-prometheus
+    ports:
+      - "9190:9090"  # http://localhost:9190
+    volumes:
+      - ./docker/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
+      - prometheus_data:/prometheus
+    extra_hosts:
+      - "host.docker.internal:host-gateway"  # Linux 에서도 호스트의 앱(9091)을 수집한다
+
+  grafana:
+    profiles: [monitoring]
+    image: grafana/grafana:latest
+    container_name: boilerplate-grafana
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+    ports:
+      - "3001:3000"  # http://localhost:3001 (admin / admin)
+    volumes:
+      - grafana_data:/var/lib/grafana
+    depends_on:
+      - prometheus
+
+volumes:
+  prometheus_data:
+  grafana_data:

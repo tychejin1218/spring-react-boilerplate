@@ -100,8 +100,8 @@ hook 스크립트는 파일 경로를 항상 저장소 루트 기준으로 정�
 | FE 포트 | 5173 (개발), 80 (Docker) |
 | API Base URL | http://localhost:9091/api |
 
-로컬 인프라 실행:
+로컬 인프라 실행 (네 보일러플레이트가 같은 `docker-compose.yml` 과 컨테이너를 함께 쓴다):
 ```bash
 cd springboot-boilerplate
-docker-compose up -d
+docker compose up -d
 ```

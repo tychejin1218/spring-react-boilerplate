@@ -90,16 +90,29 @@ Controller → Service → Repository (QueryDSL) / Mapper (MyBatis) → Database
 - Java 25
 - Docker / Docker Compose
 
-### 2. Docker 실행 (MySQL + Redis)
+### 2. Docker 실행 (공용 인프라)
 
 ```bash
-docker-compose up -d
+docker compose up -d
+```
+
+`docker-compose.yml` 과 `docker/init.sql`, `docker/init-sample.sql` 은 네 보일러플레이트(springboot, spring-webflux, kotlin-springboot, spring-react)가 같은 내용으로 함께 씁니다.
+어느 저장소에서 띄워도 같은 컨테이너를 쓰므로, 이미 떠 있으면 이 단계는 건너뛰어도 됩니다. 앱 포트는 모두 9091 이라 한 번에 하나만 실행합니다.
+PostgreSQL(5432)과 `sample` DB 는 다른 보일러플레이트용이라 이 프로젝트에서는 쓰지 않습니다.
+
+앱 컨테이너와 모니터링(Prometheus 9190, Grafana 3001)은 `docker-compose.app.yml` 에 따로 둡니다.
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.app.yml --profile app up -d --build   # 인프라 + 앱 컨테이너
+docker compose -f docker-compose.yml -f docker-compose.app.yml --profile monitoring up -d    # 인프라 + 모니터링
 ```
 
 | 컨테이너 | 포트 | 접속 정보 |
 |---------|------|---------|
 | MySQL 8.0 | 3306 | DB: `boilerplate_db`, User: `boilerplate`, PW: `boilerplate` |
 | Redis 7.0 | 6379 | 인증 없음 |
+| MailHog | SMTP 1025, 웹 8025 | 받은 메일: http://localhost:8025 |
+| MinIO | API 9000, 콘솔 9001 | `minioadmin` / `minioadmin` (콘솔: http://localhost:9001) |
 
 ### 3. 애플리케이션 실행
 
@@ -220,7 +233,7 @@ todo, admin, notification, 파일 업로드는 참고용 예제입니다 (FE 와
 | 예제 기능 | 삭제할 디렉토리/파일 | 지울 등록 지점 (`[예제: ...]` 주석) |
 |----------|-------------------|-------------------------------|
 | todo (할 일 관리) | `todo/`, `domain/entity/Todo.java`, `domain/repository/TodoRepository.java`, 테스트 `todo/` | `ApiStatus`: `TODO_NOT_FOUND`, `OpenApiConfig`: `todoApi()` 빈, `Member`: `todos` 필드와 관련 import, `docker/init.sql`: todo 테이블 DROP/CREATE/INSERT |
-| 파일 업로드 (todo 이미지) | `file/`, `common/component/S3Component.java`, `config/aws/`, 테스트 `file/`, `common/component/S3ComponentMockTest.java` | `ApiStatus`: `FILE_CONTENT_TYPE_INVALID`, `build.gradle`: `awssdk:s3` 의존성, `environment-{profile}.yml`: `aws.s3` 설정, `docker-compose.yml`: `minio` 서비스, `minio_data` 볼륨, app 의 `AWS_S3_ENDPOINT` 와 `depends_on` 항목. todo 를 남기고 업로드만 뺄 때는 `TodoController`/`TodoService` 의 이미지 URL 수정 API 와 `todo.image_url` 컬럼도 함께 정리 |
+| 파일 업로드 (todo 이미지) | `file/`, `common/component/S3Component.java`, `config/aws/`, 테스트 `file/`, `common/component/S3ComponentMockTest.java` | `ApiStatus`: `FILE_CONTENT_TYPE_INVALID`, `build.gradle`: `awssdk:s3` 의존성, `environment-{profile}.yml`: `aws.s3` 설정, `docker-compose.app.yml`: app 의 `AWS_S3_ENDPOINT` 와 `depends_on` 항목 (`docker-compose.yml` 의 `minio` 서비스는 네 보일러플레이트 공용이라 그대로 둔다). todo 를 남기고 업로드만 뺄 때는 `TodoController`/`TodoService` 의 이미지 URL 수정 API 와 `todo.image_url` 컬럼도 함께 정리 |
 | admin (관리자 API) | `admin/`, 테스트 `admin/` | 없음. `MemberRole`, `@PreAuthorize` 처리(`ExceptionAdvice` 의 403)는 공통 기능이므로 유지 |
 | notification (SSE 알림) | `notification/`, `config/redis/RedisPubSubConfig.java` | `RedisKeys`: `NOTIFICATION_CHANNEL` (마지막 상수라 앞 줄 끝을 `;` 로 바꾼다), `TodoService`: `TodoCompleteEvent` 발행 줄과 import, `eventPublisher` 필드 |
 
@@ -343,10 +356,10 @@ JPA Entity 추가·변경 시 Q클래스를 재생성해야 합니다.
 
 ```bash
 # 컨테이너 + 볼륨 삭제
-docker-compose down -v
+docker compose down -v
 
-# 재시작 (init.sql 자동 실행 → 테이블 재생성)
-docker-compose up -d
+# 재시작 (init.sql, init-sample.sql 자동 실행 → DB 재생성)
+docker compose up -d
 ```
 
 > `docker/init.sql`이 MySQL 최초 기동 시 자동으로 실행됩니다.

@@ -34,7 +34,7 @@ flowchart LR
 
 Redis 키는 `APP:{도메인}:{용도}:{식별자}` 형식이다 (예: `APP:AUTH:REFRESH_TOKEN:3`, `APP:CACHE:todo:list:...`). 규칙은 `springboot-boilerplate/.claude/rules/configuration.md` 의 "Redis 키 규칙"을 본다.
 
-로컬 인프라는 `springboot-boilerplate/docker-compose.yml` 로 띄운다. 처음 실행할 때 `docker/init.sql` 이 테이블과 샘플 데이터를 만든다.
+로컬 인프라는 `springboot-boilerplate/docker-compose.yml` 로 띄운다 (네 보일러플레이트가 같은 파일과 컨테이너를 함께 쓴다). 처음 실행할 때 `docker/init.sql` 이 테이블과 샘플 데이터를 만든다.
 샘플 계정은 `user1@example.com`, `user2@example.com`, `admin@example.com` 이고 비밀번호는 init.sql 주석에 있다.
 
 ## 3. 요청 하나가 처리되는 순서
@@ -273,7 +273,7 @@ sequenceDiagram
 | 증상 | 확인할 것 |
 |------|-----------|
 | 앱 기동 시 DB 연결 실패 | `docker compose ps` 로 MySQL 상태 확인. 다른 경로의 init.sql 을 마운트한 옛 컨테이너면 `docker compose rm -sf mysql` 후 다시 `up` |
-| 한글이 깨져 보임 | init.sql 첫 실행 때 문자셋 문제. 현재 init.sql 은 `SET NAMES utf8mb4` 를 쓰므로 볼륨을 새로 만들면 해결 |
+| 한글이 깨져 보임 | init.sql 첫 실행 때 문자셋 문제. 현재 init.sql 은 `SET NAMES utf8mb4` 를 쓰므로 `docker compose down -v` 로 볼륨을 새로 만들면 해결 |
 | FE 가 다른 포트를 호출 | `env/.env.local` 의 `VITE_API_BASE_URL` 확인 (`http://localhost:9091/api`) |
 | 로그인 401 | 비밀번호 확인. MSW 목업 계정과 DB 샘플 계정의 비밀번호는 다르다 |
 | 메일이 안 보임 | 메일은 실제로 나가지 않고 MailHog(http://localhost:8025)에 쌓인다 |

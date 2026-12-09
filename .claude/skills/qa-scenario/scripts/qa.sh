@@ -16,8 +16,8 @@ set -euo pipefail
 BE="${QA_BE_URL:-http://localhost:9091/api}"
 FE="${QA_FE_URL:-http://localhost:5173}"
 MAILHOG="${QA_MAILHOG_URL:-http://localhost:8025}"
-MYSQL_CONTAINER="${QA_MYSQL_CONTAINER:-springboot-boilerplate-mysql}"
-REDIS_CONTAINER="${QA_REDIS_CONTAINER:-springboot-boilerplate-redis}"
+MYSQL_CONTAINER="${QA_MYSQL_CONTAINER:-boilerplate-mysql}"
+REDIS_CONTAINER="${QA_REDIS_CONTAINER:-boilerplate-redis}"
 # 테스트 계정은 반드시 이 접두사로 만든다. cleanup 은 이 접두사만 지운다.
 QA_PREFIX="qa-"
 
@@ -69,7 +69,7 @@ preflight() {
   ok() { printf '  [OK]   %s\n' "$1"; }
   ng() { printf '  [FAIL] %s\n' "$1"; fail=1; }
   echo "QA 사전 점검"
-  for c in "$MYSQL_CONTAINER" "$REDIS_CONTAINER" springboot-boilerplate-minio springboot-boilerplate-mailhog; do
+  for c in "$MYSQL_CONTAINER" "$REDIS_CONTAINER" boilerplate-minio boilerplate-mailhog; do
     if [[ "$(docker inspect -f '{{.State.Running}}' "$c" 2>/dev/null)" == "true" ]]; then ok "컨테이너 $c"; else ng "컨테이너 $c 꺼짐 (cd springboot-boilerplate && docker compose up -d)"; fi
   done
   local code; code=$(curl -s -o /dev/null -w '%{http_code}' "$BE/health" || true)
