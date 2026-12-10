@@ -22,4 +22,12 @@ export default defineConfig([
       globals: globals.browser,
     },
   },
+  {
+    // 라우터 설정 파일은 lazy 페이지 컴포넌트를 선언하지만 컴포넌트 모듈이 아니라 라우터 객체를 내보낸다.
+    // Fast Refresh 대상이 아니므로 "컴포넌트만 내보내야 한다"는 검사를 끈다
+    files: ['src/app/router/router.tsx'],
+    rules: {
+      'react-refresh/only-export-components': 'off',
+    },
+  },
 ]);
