@@ -24,6 +24,19 @@ updates:
       day: monday
       time: "09:00"
       timezone: Asia/Seoul
+    ignore:
+      # typescript-eslint 가 TypeScript 7 을 지원할 때까지 메이저는 직접 올린다
+      - dependency-name: typescript
+        update-types:
+          - version-update:semver-major
+      # msw 3 은 jsdom 의 XMLHttpRequest(axios) 응답을 돌려주지 못해 테스트가 깨진다. jsdom 31 은 msw 2 와 충돌한다.
+      # 둘은 함께 맞물리므로 메이저는 직접 확인하고 올린다
+      - dependency-name: msw
+        update-types:
+          - version-update:semver-major
+      - dependency-name: jsdom
+        update-types:
+          - version-update:semver-major
     groups:
       npm-minor-patch:
         update-types:

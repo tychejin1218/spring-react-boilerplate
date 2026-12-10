@@ -11,7 +11,7 @@ React 프론트엔드 SPA 서비스
 - **스타일**: Tailwind CSS 4
 - **Mock**: MSW 2 (개발/테스트 환경 API Mocking)
 - **테스트**: Vitest 4 + Testing Library + Playwright (E2E)
-- **코드 품질**: ESLint 9 + Prettier 3
+- **코드 품질**: ESLint 10 + Prettier 3
 
 ## 개발 서버 실행 & 빌드
 

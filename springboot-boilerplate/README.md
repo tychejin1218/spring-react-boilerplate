@@ -11,11 +11,11 @@ JWT 인증, Redis 캐시, JPA/QueryDSL/MyBatis 다중 데이터 접근, Read/Wri
 | 분류 | 기술 |
 |------|------|
 | 언어 / 프레임워크 | Java 25, Spring Boot 4.2.0 |
-| 빌드 | Gradle 9.3.0 |
+| 빌드 | Gradle 9.9.3 |
 | 데이터베이스 | MySQL 8.0+ (Read/Write 분리, AWS RDS Aurora 는 선택) |
 | ORM / 쿼리 | JPA + QueryDSL 7.7 (OpenFeign fork) + MyBatis 4.1.0 |
 | 캐시 | Redis 7.0 (AWS ElastiCache 클러스터는 선택) |
-| 인증 | JWT (JJWT 0.12.6) + Spring Security |
+| 인증 | JWT (JJWT 0.13.0) + Spring Security |
 | 설정 암호화 | Jasypt 3.0.5 (PBEWITHHMACSHA512ANDAES_256) |
 | 파일 스토리지 | AWS S3 (로컬: MinIO, 운영: IAM Role 기반 DefaultCredentialsProvider) |
 | API 문서 | SpringDoc OpenAPI 3.2.0 (Swagger UI, local/dev/stg 만 활성) |

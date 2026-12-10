@@ -12,7 +12,7 @@ paths:
 ## 의존성
 
 ```gradle
-implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.2.0'
+implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.2.1'
 ```
 
 Spring Boot 4.x → springdoc-openapi 3.x 사용 (2.x는 Spring Boot 3.x 전용)
