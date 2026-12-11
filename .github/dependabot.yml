@@ -37,10 +37,6 @@ updates:
       - dependency-name: jsdom
         update-types:
           - version-update:semver-major
-      # @testing-library/jest-dom 8 은 vitest 5 이상을 요구한다. vitest 를 5 로 올릴 때 함께 올린다
-      - dependency-name: "@testing-library/jest-dom"
-        update-types:
-          - version-update:semver-major
     groups:
       npm-minor-patch:
         update-types:
