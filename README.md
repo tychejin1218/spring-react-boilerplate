@@ -25,7 +25,7 @@ spring-react-boilerplate/
 | 프로젝트 | 설명 | 문서 |
 |---------|------|------|
 | [springboot-boilerplate](./springboot-boilerplate) | Spring Boot 4 · Java 25 · JPA · Redis · JWT | [README](./springboot-boilerplate/README.md) |
-| [react-boilerplate](./react-boilerplate) | React 19 · Vite 7 · TypeScript · React Query · Zustand | [README](./react-boilerplate/README.md) |
+| [react-boilerplate](./react-boilerplate) | React 19 · Vite 8 · TypeScript · React Query · Zustand | [README](./react-boilerplate/README.md) |
 
 ---
 

@@ -2,7 +2,7 @@
 
 React 프론트엔드 SPA 서비스
 
-- **React 19** / **Vite 7** / **TypeScript 5**
+- **React 19** / **Vite 8** / **TypeScript 5**
 - **상태관리**: TanStack Query 5 (서버 상태) + Zustand 5 (클라이언트 상태)
 - **라우팅**: React Router DOM 7
 - **HTTP 클라이언트**: Axios 1

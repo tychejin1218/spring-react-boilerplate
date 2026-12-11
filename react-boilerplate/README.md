@@ -12,7 +12,7 @@ Spring 백엔드 개발자가 이 코드를 읽는 방법은 [docs/FRONTEND_FOR_
 | 분류 | 기술 |
 |------|------|
 | UI | React 19, Tailwind CSS 4 |
-| 빌드 | Vite 7, TypeScript 5 |
+| 빌드 | Vite 8, TypeScript 5 |
 | 서버 상태 | React Query v5 (`@tanstack/react-query`) |
 | 클라이언트 상태 | Zustand 5 |
 | HTTP 클라이언트 | Axios |

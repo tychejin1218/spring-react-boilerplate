@@ -5,7 +5,7 @@ import path from 'path';
 
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
-  const env = loadEnv(mode, path.resolve(__dirname, 'env'));
+  const env = loadEnv(mode, path.resolve(import.meta.dirname, 'env'));
   const isPrd = env.VITE_APP_ENV === 'prd';
 
   return {
@@ -13,11 +13,16 @@ export default defineConfig(({ mode }) => {
     plugins: [react(), tailwindcss()],
     resolve: {
       alias: {
-        '@': path.resolve(__dirname, 'src'),
+        '@': path.resolve(import.meta.dirname, 'src'),
       },
     },
-    esbuild: {
-      drop: isPrd ? ['console', 'debugger'] : [],
+    build: {
+      rolldownOptions: {
+        output: {
+          // 운영 빌드에서만 console, debugger 를 제거한다
+          minify: { compress: { dropConsole: isPrd, dropDebugger: isPrd } },
+        },
+      },
     },
     test: {
       globals: true,
