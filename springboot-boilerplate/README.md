@@ -1,5 +1,7 @@
 # Spring Boot 보일러플레이트
 
+[![BE CI](https://github.com/tychejin1218/spring-react-boilerplate/actions/workflows/be-ci.yml/badge.svg?branch=main)](https://github.com/tychejin1218/spring-react-boilerplate/actions/workflows/be-ci.yml)
+
 백엔드 API 서비스 개발을 위한 Spring Boot 보일러플레이트 프로젝트입니다.
 JWT 인증, Redis 캐시, JPA/QueryDSL/MyBatis 다중 데이터 접근, Read/Write DataSource 분리 등
 실무 수준의 설정이 사전 구성되어 있습니다.
@@ -16,9 +18,9 @@ JWT 인증, Redis 캐시, JPA/QueryDSL/MyBatis 다중 데이터 접근, Read/Wri
 | ORM / 쿼리 | JPA + QueryDSL 7.7 (OpenFeign fork) + MyBatis 4.1.0 |
 | 캐시 | Redis 7.0 (AWS ElastiCache 클러스터는 선택) |
 | 인증 | JWT (JJWT 0.13.0) + Spring Security |
-| 설정 암호화 | Jasypt 3.0.5 (PBEWITHHMACSHA512ANDAES_256) |
+| 설정 암호화 | Jasypt 6.0.0 (PBEWITHHMACSHA512ANDAES_256) |
 | 파일 스토리지 | AWS S3 (로컬: MinIO, 운영: IAM Role 기반 DefaultCredentialsProvider) |
-| API 문서 | SpringDoc OpenAPI 3.2.0 (Swagger UI, local/dev/stg 만 활성) |
+| API 문서 | SpringDoc OpenAPI 3.2.1 (Swagger UI, local/dev/stg 만 활성) |
 | 코드 품질 | Checkstyle 12.3.1 (Google Style) + PMD 7.21.0 + JaCoCo 0.8.14 |
 
 ---
@@ -324,7 +326,7 @@ JWT 서명 키처럼 환경변수로 주입하는 값은 암호화해서 커밋�
 > `JasyptConfig` 와 동일한 알고리즘(PBEWITHHMACSHA512ANDAES_256, RandomSalt/RandomIv, base64)으로 암호화합니다.
 > 랜덤 Salt/IV 를 사용하므로 같은 평문이라도 실행할 때마다 다른 암호문이 나오며, 모두 정상 복호화됩니다.
 
-### yml에 적용
+### yml 에 적용
 
 ```yaml
 main:
