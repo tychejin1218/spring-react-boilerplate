@@ -93,7 +93,7 @@ dependencies {
     testAnnotationProcessor 'org.projectlombok:lombok'
 
     // AWS (sdk-core, auth, regions 는 s3 가 전이 의존으로 가져온다) [예제: file-upload]
-    implementation "software.amazon.awssdk:s3:2.60.0"
+    implementation "software.amazon.awssdk:s3:2.60.1"
 
     // JJWT
     implementation 'io.jsonwebtoken:jjwt-api:0.13.0'
