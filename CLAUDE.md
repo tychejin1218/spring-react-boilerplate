@@ -1,4 +1,4 @@
-# 프로젝트 개요
+# spring-react-boilerplate
 
 Spring Boot 백엔드 + React 프론트엔드 보일러플레이트 모노레포.
 

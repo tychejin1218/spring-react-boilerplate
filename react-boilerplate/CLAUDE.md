@@ -1,6 +1,6 @@
-## 프로젝트 개요
+# react-boilerplate
 
-React 프론트엔드 SPA 서비스
+React 프론트엔드 SPA 서비스 (`spring-react-boilerplate` 모노레포의 프런트엔드)
 
 - **React 19** / **Vite 8** / **TypeScript 5**
 - **상태관리**: TanStack Query 5 (서버 상태) + Zustand 5 (클라이언트 상태)
@@ -13,7 +13,7 @@ React 프론트엔드 SPA 서비스
 - **테스트**: Vitest 5 + Testing Library + Playwright (E2E)
 - **코드 품질**: ESLint 10 + Prettier 3
 
-## 개발 서버 실행 & 빌드
+## 빌드 & 실행
 
 ```bash
 npm run dev                # 로컬 개발 서버 실행 (기본 포트: 5173)

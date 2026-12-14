@@ -1,6 +1,6 @@
-## 프로젝트 개요
+# springboot-boilerplate
 
-Spring Boot 백엔드 API 서비스
+Spring Boot 백엔드 API 서비스 (`spring-react-boilerplate` 모노레포의 백엔드)
 
 - **Java 25** / **Spring Boot 4.2.0** / **Gradle 9.9.3**
 - **DB**: MySQL 8.0+ - Read/Write 분리 (`LazyConnectionDataSourceProxy`, AWS RDS Aurora 는 선택)
@@ -136,14 +136,7 @@ Gradle 명령은 `cd springboot-boilerplate && ./gradlew ...` 형태로 실행�
 
 커밋 전 `checkstyleMain pmdMain` 은 루트 `.githooks/pre-commit`(git hook)이 실행한다. 클론 후 `git config core.hooksPath .githooks` 가 필요하다.
 
-## JetBrains MCP (선택)
-
-IntelliJ의 JetBrains MCP를 쓰는 환경에서는 `reformat_file`로 Google Java Style 정렬을 할 수 있다.
-도구 호출 시 **항상** `projectPath`에 `springboot-boilerplate/`의 **절대 경로**를 넘긴다
-(여러 프로젝트가 동시에 열려 있으면 미지정 시 오류). 경로는 세션 시작 시 `pwd`로 확인한다.
-JetBrains MCP가 없는 환경에서는 포맷 정렬 단계를 건너뛰고 `./gradlew checkstyleMain pmdMain` 결과로 들여쓰기·공백 오류를 직접 수정한다.
-
-### 상세 문서
+## 상세 규칙 (`.claude/rules/`)
 
 `.claude/rules/` 의 규칙은 해당 경로의 파일을 다룰 때 자동으로 로드된다:
 - [아키텍처](.claude/rules/architecture.md) | [네이밍](.claude/rules/naming-conventions.md) | [주석](.claude/rules/commenting.md) - 모든 Java 파일
@@ -156,3 +149,10 @@ JetBrains MCP가 없는 환경에서는 포맷 정렬 단계를 건너뛰고 `./
 - [테스트](.claude/rules/testing.md) - src/test
 
 새 기능 패키지를 만드는 절차는 규칙이 아니라 작업 순서라 `/be-crud` 스킬 쪽에 둔다: [new-package-guide.md](../.claude/skills/be-crud/new-package-guide.md)
+
+## JetBrains MCP (선택)
+
+IntelliJ의 JetBrains MCP를 쓰는 환경에서는 `reformat_file`로 Google Java Style 정렬을 할 수 있다.
+도구 호출 시 **항상** `projectPath`에 `springboot-boilerplate/`의 **절대 경로**를 넘긴다
+(여러 프로젝트가 동시에 열려 있으면 미지정 시 오류). 경로는 세션 시작 시 `pwd`로 확인한다.
+JetBrains MCP가 없는 환경에서는 포맷 정렬 단계를 건너뛰고 `./gradlew checkstyleMain pmdMain` 결과로 들여쓰기·공백 오류를 직접 수정한다.
