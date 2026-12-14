@@ -259,7 +259,7 @@ sequenceDiagram
 | 대상 | 도구 | 명령 |
 |------|------|------|
 | BE 정적 분석 | Checkstyle, PMD | `./gradlew checkstyleMain pmdMain` |
-| BE 테스트, 커버리지 | JUnit 5, JaCoCo | `./gradlew test -Pcoverage` (MySQL, Redis 필요) |
+| BE 테스트, 커버리지 | JUnit 5, JaCoCo | `./gradlew test -Pcoverage` (Docker(MySQL, Redis) 필요) |
 | FE 정적 분석 | ESLint, Prettier, tsc | `npm run lint`, `npm run format:check` |
 | FE 단위 테스트 | Vitest, Testing Library, MSW | `npm run test:run` |
 | FE E2E | Playwright (MSW 모드) | `npx playwright test` |
