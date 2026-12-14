@@ -10,7 +10,7 @@ spring-react-boilerplate/
 │   └── .claude/
 │       ├── settings.json     # BE 단독 실행용 settings (permissions, hooks)
 │       └── rules/            # BE 상세 규칙 (해당 경로 파일 편집 시 자동 로드)
-└── react-boilerplate/        # React 19 · Vite 7 · TypeScript · TanStack Query · Zustand
+└── react-boilerplate/        # React 19 · Vite 8 · TypeScript · TanStack Query · Zustand
     ├── CLAUDE.md             # FE 규칙 (FE 파일을 다룰 때 자동 로드)
     └── .claude/
         ├── settings.json     # FE 단독 실행용 settings (permissions, hooks)

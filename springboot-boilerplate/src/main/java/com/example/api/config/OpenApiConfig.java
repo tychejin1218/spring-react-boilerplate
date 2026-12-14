@@ -98,4 +98,30 @@ public class OpenApiConfig {
         .pathsToMatch("/todos/**")
         .build();
   }
+
+  /**
+   * 파일 모듈 API 그룹
+   *
+   * @return GroupedOpenApi 인스턴스
+   */
+  @Bean
+  public GroupedOpenApi fileApi() {
+    return GroupedOpenApi.builder()
+        .group("파일 API")
+        .pathsToMatch("/files/**")
+        .build();
+  }
+
+  /**
+   * 관리자 모듈 API 그룹
+   *
+   * @return GroupedOpenApi 인스턴스
+   */
+  @Bean
+  public GroupedOpenApi adminApi() {
+    return GroupedOpenApi.builder()
+        .group("관리자 API")
+        .pathsToMatch("/admin/**")
+        .build();
+  }
 }

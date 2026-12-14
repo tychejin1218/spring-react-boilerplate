@@ -52,7 +52,7 @@ src/main/java/com/example/api/
 │   ├── entity/              # Member, Todo (JPA Entity)
 │   └── repository/          # MemberRepository, TodoRepository (JpaRepository)
 ├── auth/                    # 인증 모듈
-│   ├── controller/          # AuthController, TempAuthController (local/dev/stg)
+│   ├── controller/          # AuthController, TempAuthController (local)
 │   ├── dto/                 # AuthDto
 │   └── service/             # AuthService, TempAuthService
 ├── todo/                    # 할 일 모듈
@@ -166,7 +166,7 @@ src/main/resources/
 | 환경 변수 | 필요한 프로파일 | 설명 |
 |---------|--------------|------|
 | `JWT_SECRET` | dev, stg, prd | JWT 서명 키. 32바이트 이상 랜덤 (예: `openssl rand -base64 48`) |
-| `JASYPT_ENCRYPTOR_PASSWORD` | dev, stg | `datasource-{profile}.yml` 의 `ENC(...)` 복호화 비밀번호 |
+| `JASYPT_ENCRYPTOR_PASSWORD` | dev, stg, prd | `ENC(...)` 복호화 비밀번호. 없으면 앱이 시작하지 않습니다 |
 | `MAIN_DATASOURCE_*`, `REDIS_CLUSTER_NODES`, `CORS_ALLOWED_ORIGINS`, `AWS_S3_BUCKET_NAME` | prd | DB, Redis, CORS, S3 설정 |
 
 > 예전 커밋의 dev/stg yml 에는 JWT 서명 키가 평문으로 들어 있었고, 그 값은 git 히스토리에 그대로 남아 있습니다.
@@ -176,7 +176,7 @@ src/main/resources/
 
 | 환경 변수 | 설명 | 기본값 (local) |
 |---------|------|--------------|
-| `JASYPT_ENCRYPTOR_PASSWORD` | Jasypt 암호화 비밀번호. dev/stg 필수 | `local-default` (로컬 전용) |
+| `JASYPT_ENCRYPTOR_PASSWORD` | Jasypt 암호화 비밀번호. dev/stg/prd 필수 | `local-default` (로컬 전용) |
 | `jwt.secret` (`JWT_SECRET`) | JWT 서명 키 (32바이트 이상). dev/stg/prd 필수 | 로컬 전용 더미 키 (`environment-local.yml`) |
 | `jwt.access-token-validity-ms` | Access Token 유효 기간. 미활동 만료보다 짧아야 함 | `900000` (15분) |
 | `jwt.session-idle-timeout-ms` (`JWT_SESSION_IDLE_TIMEOUT_MS`) | 미활동 만료. Refresh Token 의 Redis TTL 이며 재발급마다 연장 | `1800000` (30분) |
@@ -335,7 +335,7 @@ main:
 ```
 
 > 로컬 기본 비밀번호: `local-default` (로컬 전용. `environment-local.yml` 의 기본값)
-> dev/stg 는 기본값이 없으므로 `JASYPT_ENCRYPTOR_PASSWORD` 환경변수로 반드시 주입합니다.
+> dev/stg/prd 는 기본값이 없으므로 `JASYPT_ENCRYPTOR_PASSWORD` 환경변수로 반드시 주입합니다.
 
 ---
 

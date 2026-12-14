@@ -1,5 +1,5 @@
 # Stage 1: Build
-FROM gradle:9.3.0-jdk25-alpine AS build
+FROM gradle:9.9.3-jdk25-alpine AS build
 WORKDIR /app
 COPY build.gradle settings.gradle ./
 COPY src ./src

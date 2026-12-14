@@ -48,8 +48,8 @@ allowed-tools: Read, Write, Bash, Glob, Grep, Edit, Agent
 2. **스토어**: 의존하는 Zustand 스토어 파일 (상태 mock에 필요)
 3. **API 함수**: 의존하는 API 함수 파일 (MSW 핸들러 작성에 필요)
 4. **기존 MSW 핸들러**: `src/features/{feature}/mocks/{feature}Handlers.ts` 또는 `src/mocks/fileHandlers.ts`에 관련 핸들러가 있는지 확인
-5. **기존 테스트 파일**: 대상 파일명으로 `src/__tests__/` 아래에 이미 테스트가 있는지 확인
-6. **기존 테스트 파일 예시**: `src/__tests__/` 아래 기존 테스트 파일 1~2개를 읽어서 프로젝트 컨벤션을 파악
+5. **기존 테스트 파일**: 대상 파일과 같은 폴더에 `{파일명}.test.ts(x)` 가 이미 있는지 확인
+6. **기존 테스트 파일 예시**: `src/**/*.test.ts(x)` 중 1~2개를 읽어서 프로젝트 컨벤션을 파악
 
 ---
 
@@ -250,8 +250,9 @@ describe('myUtil', () => {
 ## 단계 4: 작성
 
 1. **테스트 파일 경로 결정**:
-   - 컴포넌트/페이지: `src/__tests__/{ComponentName}.test.tsx`
-   - 훅/스토어/API/유틸: `src/__tests__/{fileName}.test.ts`
+   - 대상 파일과 같은 폴더에 둔다
+   - 컴포넌트/페이지: `{ComponentName}.test.tsx`
+   - 훅/스토어/API/유틸: `{fileName}.test.ts`
    - 파일명에서 확장자를 제거하고 사용 (예: `useUserStore.ts` → `useUserStore.test.ts`)
 
 2. **기존 파일 확인**: 동일 경로에 테스트 파일이 이미 있으면 사용자에게 덮어쓸지 확인한다.
@@ -262,7 +263,7 @@ describe('myUtil', () => {
 
 ## 단계 5: 검증
 
-1. **테스트 실행**: `react-boilerplate/` 디렉토리에서 `npx vitest run src/__tests__/{TestFileName}` 으로 해당 테스트만 실행한다 (루트 세션이면 `cd react-boilerplate &&` 를 앞에 붙인다).
+1. **테스트 실행**: `react-boilerplate/` 디렉토리에서 `npx vitest run {테스트 파일 경로}` 으로 해당 테스트만 실행한다 (루트 세션이면 `cd react-boilerplate &&` 를 앞에 붙인다).
 2. **결과 확인**:
    - **성공**: 통과한 테스트 수를 안내하고 종료한다.
    - **실패**: 에러 메시지를 분석하여 테스트 코드를 수정한다.
@@ -279,6 +280,6 @@ describe('myUtil', () => {
 테스트 생성 완료
 
 - 대상: src/app/stores/useUserStore.ts (store)
-- 테스트: src/__tests__/useUserStore.test.ts
+- 테스트: src/app/stores/useUserStore.test.ts
 - 결과: 4/4 통과
 ```
