@@ -20,16 +20,13 @@ const navLinkClass = ({ isActive }: { isActive: boolean }) =>
 const Layout = () => {
   const user = useUserStore((state) => state.user);
   const clearUser = useUserStore((state) => state.clearUser);
-  const refreshToken = useUserStore((state) => state.refreshToken);
   const navigate = useNavigate();
 
   const onClickLogout = async () => {
-    if (refreshToken) {
-      try {
-        await postLogout(refreshToken);
-      } catch {
-        // 로그아웃 API 실패 시에도 클라이언트 상태는 초기화
-      }
+    try {
+      await postLogout();
+    } catch {
+      // 로그아웃 API 실패 시에도 클라이언트 상태는 초기화
     }
     clearUser();
     void navigate('/');

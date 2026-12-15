@@ -27,7 +27,7 @@ npm run build:prd          # prd 환경 빌드
 
 npm run test               # Vitest 단위 테스트 (watch 모드)
 npm run test:run           # Vitest 단위 테스트 (1회 실행)
-npm run test:coverage      # 커버리지 리포트 생성
+npm run test:coverage      # 커버리지 리포트 + 최소 기준 검사 (CI 와 같음)
 
 npm run e2e                # Playwright E2E 테스트
 npm run e2e:ui             # Playwright UI 모드
@@ -62,7 +62,8 @@ src/
 │   ├── pages/             # 앱 레벨 페이지 (HomePage, NotFoundPage)
 │   ├── providers/         # QueryProvider 등 전역 프로바이더
 │   ├── router/            # React Router 설정 (router.tsx)
-│   └── stores/            # 전역 Zustand 스토어 (useUserStore 등)
+│   ├── session/           # 새로고침 후 세션 복원 (restoreSession.ts)
+│   └── stores/            # 전역 Zustand 스토어 (useUserStore 등. 토큰은 localStorage 에 저장하지 않는다)
 ├── features/              # 피처 레이어 — 도메인별 기능 단위
 │   ├── auth/              # 인증 (로그인, 회원가입, 이메일 인증, 비밀번호 재설정, RouteGuard)
 │   ├── todo/              # [예제] 할 일 관리 (페이지네이션, 필터, 이미지 업로드)

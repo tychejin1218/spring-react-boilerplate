@@ -26,7 +26,7 @@ describe('handleSessionExpired', () => {
   beforeEach(() => {
     resetSessionExpiredGuard();
     useToastStore.setState({ toasts: [] });
-    useUserStore.setState({ user: { userId: 'a', name: 'a', email: 'a@a.com', role: 'ROLE_USER' }, accessToken: 'at', refreshToken: 'rt' });
+    useUserStore.setState({ user: { userId: 'a', name: 'a', email: 'a@a.com', role: 'ROLE_USER' }, accessToken: 'at' });
     navigate.mockClear();
     unregister = registerSessionExpiredNavigator(navigate);
   });
@@ -41,7 +41,7 @@ describe('handleSessionExpired', () => {
     expect(handleSessionExpired(refreshInvalid)).toBe(false);
     expect(handleSessionExpired()).toBe(false);
 
-    expect(useUserStore.getState()).toMatchObject({ user: null, accessToken: null, refreshToken: null });
+    expect(useUserStore.getState()).toMatchObject({ user: null, accessToken: null });
     expect(useToastStore.getState().toasts).toHaveLength(1);
     expect(navigate).toHaveBeenCalledTimes(1);
     expect(navigate).toHaveBeenCalledWith(LOGIN_PATH);

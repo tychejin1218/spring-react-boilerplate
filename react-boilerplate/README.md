@@ -35,6 +35,7 @@ src/
 │   ├── pages/                  # 앱 레벨 페이지 (Home, NotFound)
 │   ├── providers/              # React Query 등 전역 Provider
 │   ├── router/router.tsx       # 라우터 정의 (React Router v7)
+│   ├── session/                # 새로고침 후 세션 복원 (restoreSession.ts)
 │   └── stores/                 # Zustand 전역 상태 (user, toast, dialog)
 │
 ├── features/                   # 기능별 모듈 (Feature-Sliced 구조)
@@ -160,12 +161,13 @@ MSW 핸들러는 `src/features/*/mocks/` 디렉터리에 기능별로 관리됩�
 ## 주요 기능
 
 ### 인증 (기본 제공)
-- **로그인** (`/`): 이메일 + 비밀번호로 로그인, Access/Refresh 토큰 발급
+- **로그인** (`/`): 이메일 + 비밀번호로 로그인. Access 토큰은 메모리에만 두고, Refresh 토큰은 BE 가 내려주는 HttpOnly 쿠키에 있다 (localStorage 에는 토큰을 저장하지 않음)
+- **세션 복원**: 새로고침하면 `restoreSession` 이 Refresh 토큰 쿠키로 Access 토큰을 다시 받은 뒤 화면을 그린다
 - **회원가입** (`/register`): 이름 + 이메일 + 비밀번호로 계정 생성 후 인증 메일 발송
 - **이메일 인증** (`/verify-email?token=`): 메일 링크의 토큰으로 계정 활성화 후 자동 로그인
 - **비밀번호 재설정** (`/password/reset-request`, `/password/reset?token=`): 재설정 메일 발송 및 새 비밀번호 설정
 - **인증 가드**: `RouteGuard` 컴포넌트로 비인증 접근 차단, `requiredRole` 로 역할 제한
-- **토큰 갱신**: 401 응답 시 Refresh 토큰으로 자동 갱신 후 원 요청 재시도 (아래 "Axios 인터셉터 동작")
+- **토큰 갱신**: 401 응답 시 Refresh 토큰 쿠키로 자동 갱신 후 원 요청 재시도 (아래 "Axios 인터셉터 동작")
 - **세션 만료**: 토큰 갱신 실패 시 동시에 실패한 요청이 여러 개여도 안내 토스트 1회 + 로그인 페이지 이동 1회 (아래 "오류 처리")
 - **공통 UI**: `useToast`(토스트), `useDialog`(alert/confirm/custom 다이얼로그), `SuspenseBoundary`, `ErrorBoundary`
 - **이탈 확인**: `useLeaveConfirm(isDirty)` 로 작성 중인 폼을 벗어날 때 확인 (예: 회원가입 화면)
@@ -197,9 +199,11 @@ npm run test
 # 단일 실행
 npm run test:run
 
-# 커버리지 리포트
+# 커버리지 리포트 + 최소 기준 검사 (CI 가 실행하는 명령)
 npm run test:coverage
 ```
+
+커버리지는 테스트가 불러오지 않은 파일까지 `src/` 전체를 집계합니다. `vite.config.ts` 의 `coverage.thresholds`(구문·분기·줄 45%, 함수 40%)에 못 미치면 명령이 실패합니다. 테스트를 늘리면 기준도 함께 올리세요.
 
 ### E2E 테스트 (Playwright)
 
@@ -216,6 +220,13 @@ npm run e2e:headed
 # 리포트 확인
 npm run e2e:report
 ```
+
+| 파일 | 내용 |
+|------|------|
+| `e2e/auth.spec.ts` | 로그인 실패, 비로그인 접근 차단, 토큰 미저장, 새로고침 후 세션 유지, 로그아웃, 역할별 관리자 메뉴 |
+| `e2e/todo.spec.ts` | 할 일 등록·완료·삭제·필터 |
+
+E2E 는 MSW 목업으로 돕니다. `env/.env.local` 이 없으면 `.env.example` 을 복사해 만든 뒤 실행하세요.
 
 ---
 
@@ -300,7 +311,7 @@ todo, admin, notification, 파일 업로드는 참고용 예제입니다. 등록
 |----------|-------------------|-------------|
 | todo (할 일 관리) | `src/features/todo/`, `e2e/todo.spec.ts` | `router.tsx`: `[예제: todo]` 블록(lazy import + `todoRoutes`)과 `...todoRoutes` 한 줄, `mocks/handlers.ts`: `todoHandlers` import + 배열 항목, `shared/apis/queryKeys.ts`: `todoKeys` 와 `TodoListParams` import, `app/pages/HomePage.tsx`: `/todos` 링크, `app/layout/Layout.tsx`: `NAV_ITEMS` 의 `[예제: todo]` 항목 |
 | 파일 업로드 (todo 이미지) | `src/shared/apis/fileApi.ts`, `src/mocks/fileHandlers.ts` | `mocks/handlers.ts`: `fileHandlers` import + 배열 항목. todo 를 남기고 업로드만 뺄 때는 `useTodos.ts` 의 `useUploadTodoImage`, `todoApi.ts` 의 `patchTodoImage`, `TodoItem.tsx` 의 사진 버튼도 함께 제거 |
-| admin (관리자 페이지) | `src/features/admin/` | `router.tsx`: `[예제: admin]` 블록(lazy import + `adminRoutes`)과 `...adminRoutes` 한 줄, `app/pages/HomePage.tsx`: `/admin` 링크, `app/layout/Layout.tsx`: `NAV_ITEMS` 의 `[예제: admin]` 항목. `RouteGuard` 의 `requiredRole` 과 `MemberRole` 은 공통 기능이므로 유지 |
+| admin (관리자 페이지) | `src/features/admin/`, `e2e/auth.spec.ts` 의 관리자 테스트 2개 | `router.tsx`: `[예제: admin]` 블록(lazy import + `adminRoutes`)과 `...adminRoutes` 한 줄, `app/pages/HomePage.tsx`: `/admin` 링크, `app/layout/Layout.tsx`: `NAV_ITEMS` 의 `[예제: admin]` 항목. `RouteGuard` 의 `requiredRole` 과 `MemberRole` 은 공통 기능이므로 유지 |
 | notification (SSE 알림) | `src/features/notification/` | `app/layout/Layout.tsx`: `NotificationSubscriber` import 와 `<NotificationSubscriber />` 한 줄, `mocks/handlers.ts`: `notificationHandlers` import + 배열 항목 |
 
 todo 를 지우면 `queryKeys.ts` 가 비게 되므로, 새 feature 의 쿼리 키를 등록하기 전까지는 파일 내용을 `export {};` 로 두거나 파일을 삭제하면 됩니다.
@@ -314,7 +325,7 @@ todo 를 지우면 `queryKeys.ts` 가 비게 되므로, 새 feature 의 쿼리 �
 | 시점 | 동작 |
 |------|------|
 | 요청 전 | Zustand `accessToken`을 `Authorization: Bearer {token}` 헤더에 자동 주입 |
-| 401 응답 | Refresh 토큰으로 `POST /auth/token/refresh` 호출 후 새 토큰으로 원 요청을 1회 재시도. 동시에 여러 요청이 401 을 받아도 갱신은 한 번만 수행(single-flight, 백엔드의 Refresh Token Rotation 재사용 감지 대응). 갱신 실패·갱신 요청 자체의 401·재시도 후 재401·Refresh 토큰 없음이면 `handleSessionExpired()` (세션 만료 1회 처리). 로그인 요청과 Authorization 헤더 없는 요청의 401 은 화면으로 그대로 넘김 |
+| 401 응답 | Refresh 토큰 쿠키로 `POST /auth/token/refresh` 를 본문 없이 호출한 뒤(`withCredentials`) 새 토큰으로 원 요청을 1회 재시도. 동시에 여러 요청이 401 을 받아도 갱신은 한 번만 수행(single-flight, 백엔드의 Refresh Token Rotation 재사용 감지 대응). 갱신 실패·갱신 요청 자체의 401·재시도 후 재401 이면 `handleSessionExpired()` (세션 만료 1회 처리). 로그인 요청과 Authorization 헤더 없는 요청의 401 은 화면으로 그대로 넘김 |
 | 403 응답 | 에러 토스트 + 콘솔 에러 (BE 메시지, 없으면 `ERROR_MESSAGES.FORBIDDEN`) |
 | 429 응답 | 콘솔 에러만. 요청 횟수 제한은 로그인, 회원가입에만 걸리고 두 화면이 `useRetryCountdown` 으로 재시도 대기를 직접 보여 주므로 토스트를 띄우지 않음 |
 | 5xx 응답 | 에러 토스트 + 콘솔 에러 (`ERROR_MESSAGES.SERVER_ERROR`, 관리자 문의 안내) |

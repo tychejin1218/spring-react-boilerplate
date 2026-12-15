@@ -4,12 +4,14 @@ import com.example.api.auth.dto.AuthDto;
 import com.example.api.common.response.BaseResponse;
 import com.example.api.common.response.ErrorResponse;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.http.MediaType;
 
 /**
@@ -55,10 +57,12 @@ public interface AuthControllerDocs {
   /**
    * 이메일 인증
    *
-   * @param token 인증 토큰 (이메일 링크의 token 파라미터)
+   * @param token    인증 토큰 (이메일 링크의 token 파라미터)
+   * @param response HTTP 응답 (리프레시 토큰 쿠키)
    * @return 토큰 응답 (자동 로그인)
    */
-  @Operation(summary = "이메일 인증", description = "인증 메일의 링크를 통해 이메일을 인증하고 자동 로그인합니다.")
+  @Operation(summary = "이메일 인증", description = "인증 메일의 링크를 통해 이메일을 인증하고 자동 로그인합니다. "
+      + "리프레시 토큰은 HttpOnly 쿠키로 내려줍니다.")
   @ApiResponses({
       @ApiResponse(
           responseCode = "200",
@@ -71,8 +75,7 @@ public interface AuthControllerDocs {
                     "statusCode": "OK",
                     "message": "성공",
                     "data": {
-                      "accessToken": "eyJhbGciOiJIUzI1NiJ9...",
-                      "refreshToken": "eyJhbGciOiJIUzI1NiJ9..."
+                      "accessToken": "eyJhbGciOiJIUzI1NiJ9..."
                     }
                   }
                   """)
@@ -87,7 +90,8 @@ public interface AuthControllerDocs {
           )
       )
   })
-  BaseResponse<AuthDto.TokenResponse> verifyEmail(String token);
+  BaseResponse<AuthDto.TokenResponse> verifyEmail(
+      String token, @Parameter(hidden = true) HttpServletResponse response);
 
   /**
    * 인증 메일 재발송
@@ -126,10 +130,12 @@ public interface AuthControllerDocs {
   /**
    * 로그인
    *
-   * @param request 로그인 요청 (email, password)
+   * @param request  로그인 요청 (email, password)
+   * @param response HTTP 응답 (리프레시 토큰 쿠키)
    * @return 토큰 응답
    */
-  @Operation(summary = "로그인", description = "이메일/비밀번호로 accessToken/refreshToken을 발급합니다.")
+  @Operation(summary = "로그인", description = "이메일/비밀번호로 로그인합니다. accessToken 은 응답 본문으로, "
+      + "리프레시 토큰은 HttpOnly 쿠키(refreshToken)로 내려줍니다.")
   @ApiResponses({
       @ApiResponse(
           responseCode = "200",
@@ -142,8 +148,7 @@ public interface AuthControllerDocs {
                     "statusCode": "OK",
                     "message": "성공",
                     "data": {
-                      "accessToken": "eyJhbGciOiJIUzI1NiJ9...",
-                      "refreshToken": "eyJhbGciOiJIUzI1NiJ9..."
+                      "accessToken": "eyJhbGciOiJIUzI1NiJ9..."
                     }
                   }
                   """)
@@ -158,16 +163,18 @@ public interface AuthControllerDocs {
           )
       )
   })
-  BaseResponse<AuthDto.TokenResponse> login(AuthDto.LoginRequest request);
+  BaseResponse<AuthDto.TokenResponse> login(
+      AuthDto.LoginRequest request, @Parameter(hidden = true) HttpServletResponse response);
 
   /**
    * 로그아웃
    *
-   * @param request       리프레시 토큰 요청
+   * @param refreshToken  리프레시 토큰 쿠키 (없어도 됨)
    * @param authorization Authorization 헤더 (Bearer Access 토큰, 없어도 됨)
+   * @param response      HTTP 응답 (리프레시 토큰 쿠키 삭제)
    * @return 성공 응답
    */
-  @Operation(summary = "로그아웃", description = "리프레시 토큰을 지우고 현재 Access 토큰을 차단 목록에 올립니다. "
+  @Operation(summary = "로그아웃", description = "쿠키의 리프레시 토큰을 지우고 현재 Access 토큰을 차단 목록에 올립니다. "
       + "토큰이 이미 만료됐어도 항상 성공으로 응답합니다.")
   @ApiResponses({
       @ApiResponse(
@@ -186,15 +193,20 @@ public interface AuthControllerDocs {
           )
       )
   })
-  BaseResponse<Void> logout(AuthDto.RefreshRequest request, String authorization);
+  BaseResponse<Void> logout(
+      @Parameter(hidden = true) String refreshToken,
+      @Parameter(hidden = true) String authorization,
+      @Parameter(hidden = true) HttpServletResponse response);
 
   /**
    * 토큰 재발급
    *
-   * @param request 리프레시 토큰 요청
+   * @param refreshToken 리프레시 토큰 쿠키
+   * @param response     HTTP 응답 (새 리프레시 토큰 쿠키)
    * @return 새 토큰 응답
    */
-  @Operation(summary = "토큰 재발급", description = "유효한 리프레시 토큰으로 새 accessToken/refreshToken을 재발급합니다.")
+  @Operation(summary = "토큰 재발급", description = "쿠키(refreshToken)의 리프레시 토큰으로 새 토큰을 발급합니다. "
+      + "요청 본문은 없으며, 리프레시 토큰도 새 값으로 바뀌어 쿠키로 다시 내려갑니다.")
   @ApiResponses({
       @ApiResponse(
           responseCode = "200",
@@ -207,8 +219,7 @@ public interface AuthControllerDocs {
                     "statusCode": "OK",
                     "message": "성공",
                     "data": {
-                      "accessToken": "eyJhbGciOiJIUzI1NiJ9...",
-                      "refreshToken": "eyJhbGciOiJIUzI1NiJ9..."
+                      "accessToken": "eyJhbGciOiJIUzI1NiJ9..."
                     }
                   }
                   """)
@@ -223,7 +234,9 @@ public interface AuthControllerDocs {
           )
       )
   })
-  BaseResponse<AuthDto.TokenResponse> refresh(AuthDto.RefreshRequest request);
+  BaseResponse<AuthDto.TokenResponse> refresh(
+      @Parameter(hidden = true) String refreshToken,
+      @Parameter(hidden = true) HttpServletResponse response);
 
   /**
    * 비밀번호 재설정 요청 (이메일 발송)

@@ -26,8 +26,8 @@ const LoginPage = () => {
   const onSubmit = async (values: LoginFormValues) => {
     try {
       const res = await postLogin(values);
-      const { accessToken, refreshToken } = res.data;
-      onLoginSuccess(accessToken, refreshToken);
+      const { accessToken } = res.data;
+      onLoginSuccess(accessToken);
     } catch (err) {
       const apiErr = err as ErrorResponse;
       if (apiErr?.statusCode === API_STATUS_CODES.SYSTEM_RATE_LIMIT_EXCEEDED) {

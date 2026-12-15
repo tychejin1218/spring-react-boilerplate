@@ -83,7 +83,7 @@ Playwright E2E(`react-boilerplate/e2e/`)와의 차이:
 **사전 조건:** `qa.sh create-user qa-logout-<시각>@example.com <pw>` 후 화면에서 로그인
 
 **단계**
-1. 로그인 상태에서 `page.evaluate` 로 localStorage `user-store` 의 accessToken 을 읽어 둔다.
+1. 로그인 상태에서 Access Token 을 읽어 둔다. 토큰은 메모리에만 있으므로 `page.evaluate` 로 `XMLHttpRequest.prototype.setRequestHeader` 를 감싸 `Authorization` 값을 `window.__qaToken` 에 담게 한 뒤, 필터 탭을 눌러 요청을 한 번 보내고 그 값을 읽는다.
 2. 상단 바의 "로그아웃"을 누른다.
 3. 읽어 둔 토큰으로 `qa.sh api GET /todos <token>` 을 호출한다.
 
@@ -216,7 +216,7 @@ Playwright E2E(`react-boilerplate/e2e/`)와의 차이:
 
 **기대 결과**
 - 2번: "세션이 만료되었습니다. 다시 로그인해주세요." 안내가 **한 번만** 뜨고 로그인 화면으로 이동한다. 다른 오류 토스트가 함께 쌓이지 않는다.
-- 2번 후 localStorage `user-store` 의 토큰이 비어 있다.
+- 2번 후 localStorage `user-store` 의 `user` 가 비어 있다 (토큰은 처음부터 localStorage 에 저장하지 않는다).
 - 3번: 60초가 지나도 로그인이 유지된다 (활동 중에는 재발급할 때마다 미활동 만료가 연장됨).
 
 **부수 효과**

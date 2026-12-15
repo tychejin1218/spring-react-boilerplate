@@ -10,6 +10,8 @@ import { env } from '@/app/config/env';
 const api = axios.create({
   baseURL: env.VITE_API_BASE_URL,
   timeout: 10000,
+  // Refresh 토큰은 HttpOnly 쿠키로 오간다. API 가 다른 출처(포트)여도 쿠키를 주고받게 한다
+  withCredentials: true,
   headers: {
     'Content-Type': 'application/json',
   },
@@ -23,20 +25,23 @@ interface RetryableRequestConfig extends InternalAxiosRequestConfig {
 /**
  * 진행 중인 토큰 갱신 요청 (single-flight).
  * 여러 요청이 동시에 401 을 받아도 refresh 는 한 번만 호출하고, 나머지는 그 결과를 기다린다.
- * 백엔드가 Refresh Token Rotation(갱신 때마다 refresh 토큰 교체 + 재사용 감지)을 쓰므로
+ * 백엔드가 Refresh Token Rotation(갱신 때마다 refresh 토큰 쿠키 교체 + 재사용 감지)을 쓰므로
  * refresh 를 두 번 보내면 두 번째가 재사용으로 거부되어 강제 로그아웃된다.
  */
 let refreshPromise: Promise<string> | null = null;
 
-const refreshAccessToken = (): Promise<string> => {
+/**
+ * Refresh 토큰 쿠키로 Access 토큰을 다시 받아 스토어에 넣는다.
+ * Refresh 토큰은 HttpOnly 쿠키라 여기서 읽지 않고, 브라우저가 요청에 실어 보낸다 (본문 없음).
+ * 401 재시도(아래 인터셉터)와 새로고침 후 세션 복원(restoreSession)이 함께 쓴다.
+ */
+export const refreshAccessToken = (): Promise<string> => {
   if (!refreshPromise) {
-    const { refreshToken } = useUserStore.getState();
     refreshPromise = axios
-      .post(`${env.VITE_API_BASE_URL}/auth/token/refresh`, { refreshToken }, { headers: { 'Content-Type': 'application/json' }, timeout: 10000 })
+      .post(`${env.VITE_API_BASE_URL}/auth/token/refresh`, null, { withCredentials: true, timeout: 10000 })
       .then((response) => {
-        const { accessToken: newAccessToken, refreshToken: newRefreshToken } = response.data.data;
+        const { accessToken: newAccessToken } = response.data.data;
         useUserStore.getState().setAccessToken(newAccessToken);
-        useUserStore.getState().setRefreshToken(newRefreshToken);
         return newAccessToken as string;
       })
       .finally(() => {
@@ -109,12 +114,6 @@ api.interceptors.response.use(
 
       // 토큰 갱신 요청 자체에서 401 이 오거나, 이미 한 번 재시도한 요청이면 세션 만료
       if (originalRequest.url?.includes('/auth/token/refresh') || originalRequest._retry) {
-        handleSessionExpired(rejected);
-        return Promise.reject(rejected);
-      }
-
-      if (!useUserStore.getState().refreshToken) {
-        console.error(`[401] ${ERROR_MESSAGES.UNAUTHORIZED}`, rejected);
         handleSessionExpired(rejected);
         return Promise.reject(rejected);
       }

@@ -58,7 +58,7 @@ describe('api 응답 인터셉터 세션 만료 처리', () => {
     navigate.mockClear();
     refreshCalls = 0;
     unregister = registerSessionExpiredNavigator(navigate);
-    useUserStore.setState({ user: { userId: 'a', name: 'a', email: 'a@a.com', role: 'ROLE_USER' }, accessToken: 'expired', refreshToken: 'rt' });
+    useUserStore.setState({ user: { userId: 'a', name: 'a', email: 'a@a.com', role: 'ROLE_USER' }, accessToken: 'expired' });
     server.use(
       http.get(`${BASE}/test-401`, () => HttpResponse.json({ statusCode: 'AUTH_UNAUTHORIZED', message: '인증 정보가 유효하지 않습니다.' }, { status: 401 })),
       http.post(`${BASE}/auth/token/refresh`, () => {
@@ -103,5 +103,50 @@ describe('api 응답 인터셉터 세션 만료 처리', () => {
     expect(refreshCalls).toBe(0);
     expect(navigate).not.toHaveBeenCalled();
     expect(useUserStore.getState().accessToken).toBe('expired');
+  });
+});
+
+describe('api 응답 인터셉터 토큰 갱신', () => {
+  beforeEach(() => {
+    useUserStore.setState({ user: { userId: 'a', name: 'a', email: 'a@a.com', role: 'ROLE_USER' }, accessToken: 'expired' });
+  });
+
+  it('401 이면 본문 없이 갱신을 호출하고, 새 Access 토큰으로 원 요청을 다시 보낸다', async () => {
+    let refreshBody: string | null = 'not-called';
+    const authorizations: (string | null)[] = [];
+    server.use(
+      http.get(`${BASE}/test-protected`, ({ request }) => {
+        const authorization = request.headers.get('Authorization');
+        authorizations.push(authorization);
+        return authorization === 'Bearer fresh'
+          ? HttpResponse.json({ statusCode: 'OK', message: '성공', data: 'ok' })
+          : HttpResponse.json({ statusCode: 'AUTH_UNAUTHORIZED', message: '' }, { status: 401 });
+      }),
+      http.post(`${BASE}/auth/token/refresh`, async ({ request }) => {
+        refreshBody = await request.text();
+        return HttpResponse.json({ statusCode: 'OK', message: '성공', data: { accessToken: 'fresh' } });
+      }),
+    );
+
+    const response = await api.get('/test-protected');
+
+    expect(response.data.data).toBe('ok');
+    expect(authorizations).toEqual(['Bearer expired', 'Bearer fresh']);
+    // Refresh 토큰은 쿠키로 가므로 요청 본문에 토큰을 싣지 않는다
+    expect(refreshBody).toBe('');
+    expect(useUserStore.getState().accessToken).toBe('fresh');
+  });
+
+  it('쿠키를 주고받도록 withCredentials 가 켜져 있다', () => {
+    expect(api.defaults.withCredentials).toBe(true);
+  });
+
+  it('토큰은 localStorage 에 저장하지 않는다', () => {
+    useUserStore.getState().setAccessToken('secret-access-token');
+
+    const persisted = localStorage.getItem('user-store') ?? '';
+    expect(persisted).toContain('a@a.com');
+    expect(persisted).not.toContain('secret-access-token');
+    expect(persisted).not.toContain('Token');
   });
 });

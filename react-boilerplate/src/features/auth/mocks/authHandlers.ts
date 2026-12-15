@@ -13,6 +13,14 @@ const mockUsers: Record<string, { name: string; password: string; role: string }
   'admin@example.com': { name: '관리자', password: 'admin1234', role: 'ROLE_ADMIN' },
 };
 
+/**
+ * Mock 세션. 실제 BE 의 Refresh 토큰 쿠키를 흉내 낸다.
+ * 새로고침해도 유지되도록 sessionStorage 에 둔다 (탭을 닫으면 사라진다).
+ */
+const MOCK_SESSION_KEY = 'mock-refresh-session';
+const startMockSession = (email: string) => sessionStorage.setItem(MOCK_SESSION_KEY, email);
+const endMockSession = () => sessionStorage.removeItem(MOCK_SESSION_KEY);
+
 const makeFakeToken = (email: string, role: string = 'ROLE_USER') =>
   btoa(JSON.stringify({ alg: 'HS256' })) + '.' + btoa(JSON.stringify({ sub: email, role })) + '.signature';
 
@@ -45,7 +53,8 @@ export const authHandlers = [
       return HttpResponse.json(err('AUTH_VERIFY_TOKEN_INVALID', '인증 링크가 만료되었거나 유효하지 않습니다.', 'GET', '/auth/verify-email'), { status: 400 });
     }
 
-    return HttpResponse.json(ok({ accessToken: makeFakeToken(email, 'ROLE_USER'), refreshToken: makeFakeToken(email) }));
+    startMockSession(email);
+    return HttpResponse.json(ok({ accessToken: makeFakeToken(email, 'ROLE_USER') }));
   }),
 
   http.post(`${BASE}/auth/resend-verification`, async ({ request }) => {
@@ -69,10 +78,25 @@ export const authHandlers = [
       return HttpResponse.json(err('AUTH_LOGIN_FAILED', '이메일 또는 비밀번호가 올바르지 않습니다.', 'POST', '/auth/login'), { status: 401 });
     }
 
-    return HttpResponse.json(ok({ accessToken: makeFakeToken(email, user.role), refreshToken: makeFakeToken(email) }));
+    startMockSession(email);
+    return HttpResponse.json(ok({ accessToken: makeFakeToken(email, user.role) }));
   }),
 
-  http.post(`${BASE}/auth/logout`, () => HttpResponse.json(ok(null))),
+  http.post(`${BASE}/auth/logout`, () => {
+    endMockSession();
+    return HttpResponse.json(ok(null));
+  }),
+
+  // 새로고침 후 세션 복원과 401 재시도가 호출한다
+  http.post(`${BASE}/auth/token/refresh`, () => {
+    const email = sessionStorage.getItem(MOCK_SESSION_KEY);
+    if (!email) {
+      return HttpResponse.json(err('AUTH_REFRESH_TOKEN_INVALID', '세션이 만료되었습니다. 다시 로그인해주세요.', 'POST', '/auth/token/refresh'), {
+        status: 401,
+      });
+    }
+    return HttpResponse.json(ok({ accessToken: makeFakeToken(email, mockUsers[email]?.role ?? 'ROLE_USER') }));
+  }),
 
   // BE 와 같이 가입 여부와 관계없이 항상 성공으로 응답한다 (계정 존재 여부를 드러내지 않음)
   http.post(`${BASE}/auth/password/reset-request`, () => HttpResponse.json(ok(null))),

@@ -1,8 +1,10 @@
 package com.example.api.auth.controller;
 
+import com.example.api.auth.component.RefreshTokenCookie;
 import com.example.api.auth.dto.AuthDto;
 import com.example.api.auth.service.TempAuthService;
 import com.example.api.common.response.BaseResponse;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Profile;
@@ -24,11 +26,14 @@ import org.springframework.web.bind.annotation.RestController;
 public class TempAuthController implements TempAuthControllerDocs {
 
   private final TempAuthService tempAuthService;
+  private final RefreshTokenCookie refreshTokenCookie;
 
   @Override
   @PostMapping("/token/temp")
   public BaseResponse<AuthDto.TokenResponse> issueTempToken(
-      @RequestBody @Valid AuthDto.TempTokenRequest request) {
-    return BaseResponse.ok(tempAuthService.issueToken(request));
+      @RequestBody @Valid AuthDto.TempTokenRequest request, HttpServletResponse response) {
+    AuthDto.TokenResponse tokens = tempAuthService.issueToken(request);
+    refreshTokenCookie.write(response, tokens.getRefreshToken());
+    return BaseResponse.ok(tokens);
   }
 }

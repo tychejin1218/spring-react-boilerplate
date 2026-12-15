@@ -32,7 +32,7 @@ src/main/java/com/example/api/
 ├── ApiApplication.java
 ├── common/                  # 공통 모듈
 │   ├── advice/              # ExceptionAdvice (전역 예외 핸들러)
-│   ├── component/           # RedisComponent, S3Component
+│   ├── component/           # RedisComponent
 │   ├── constants/           # Constants (BASE_PACKAGE 등)
 │   ├── controller/          # HealthController (/health)
 │   ├── exception/           # ApiException
@@ -181,6 +181,7 @@ src/main/resources/
 | `jwt.access-token-validity-ms` | Access Token 유효 기간. 미활동 만료보다 짧아야 함 | `900000` (15분) |
 | `jwt.session-idle-timeout-ms` (`JWT_SESSION_IDLE_TIMEOUT_MS`) | 미활동 만료. Refresh Token 의 Redis TTL 이며 재발급마다 연장 | `1800000` (30분) |
 | `jwt.session-absolute-timeout-ms` (`JWT_SESSION_ABSOLUTE_TIMEOUT_MS`) | 최초 로그인 기준 절대 만료. 계속 활동해도 이 시간이 지나면 재로그인 | `43200000` (12시간) |
+| `auth.refresh-cookie.secure` (`AUTH_REFRESH_COOKIE_SECURE`) | Refresh Token 쿠키의 `Secure` 속성. HTTPS 가 아닌 환경에서만 끈다 | `false` (local), 그 외 `true` |
 
 ---
 
@@ -191,9 +192,9 @@ src/main/resources/
 | 메서드 | 경로 | 설명 | 인증 필요 |
 |-------|------|------|---------|
 | POST | `/api/auth/register` | 회원가입 (이메일/이름/비밀번호) | X |
-| POST | `/api/auth/login` | 로그인 | X |
-| POST | `/api/auth/logout` | 로그아웃 (Refresh Token 무효화) | X |
-| POST | `/api/auth/token/refresh` | Access/Refresh Token 재발급 | X |
+| POST | `/api/auth/login` | 로그인. Access Token 은 본문, Refresh Token 은 HttpOnly 쿠키(`refreshToken`) | X |
+| POST | `/api/auth/logout` | 로그아웃 (Refresh Token 무효화, 쿠키 삭제) | X |
+| POST | `/api/auth/token/refresh` | 쿠키의 Refresh Token 으로 재발급 (본문 없음) | X |
 | POST | `/api/auth/token/temp` | 임시 토큰 발급 (local 전용) | X |
 
 ### 회원 API (`/api/users`)
@@ -235,7 +236,7 @@ todo, admin, notification, 파일 업로드는 참고용 예제입니다 (FE 와
 | 예제 기능 | 삭제할 디렉토리/파일 | 지울 등록 지점 (`[예제: ...]` 주석) |
 |----------|-------------------|-------------------------------|
 | todo (할 일 관리) | `todo/`, `domain/entity/Todo.java`, `domain/repository/TodoRepository.java`, 테스트 `todo/` | `ApiStatus`: `TODO_NOT_FOUND`, `OpenApiConfig`: `todoApi()` 빈, `Member`: `todos` 필드와 관련 import, `docker/init.sql`: todo 테이블 DROP/CREATE/INSERT |
-| 파일 업로드 (todo 이미지) | `file/`, `common/component/S3Component.java`, `config/aws/`, 테스트 `file/`, `common/component/S3ComponentMockTest.java` | `ApiStatus`: `FILE_CONTENT_TYPE_INVALID`, `build.gradle`: `awssdk:s3` 의존성, `environment-{profile}.yml`: `aws.s3` 설정, `docker-compose.app.yml`: app 의 `AWS_S3_ENDPOINT` 와 `depends_on` 항목 (`docker-compose.yml` 의 `minio` 서비스는 네 보일러플레이트 공용이라 그대로 둔다). todo 를 남기고 업로드만 뺄 때는 `TodoController`/`TodoService` 의 이미지 URL 수정 API 와 `todo.image_url` 컬럼도 함께 정리 |
+| 파일 업로드 (todo 이미지) | `file/`, `config/aws/`, 테스트 `file/` | `ApiStatus`: `FILE_CONTENT_TYPE_INVALID`, `build.gradle`: `awssdk:s3` 의존성, `environment-{profile}.yml`: `aws.s3` 설정, `docker-compose.app.yml`: app 의 `AWS_S3_ENDPOINT` 와 `depends_on` 항목 (`docker-compose.yml` 의 `minio` 서비스는 네 보일러플레이트 공용이라 그대로 둔다). todo 를 남기고 업로드만 뺄 때는 `TodoController`/`TodoService` 의 이미지 URL 수정 API 와 `todo.image_url` 컬럼도 함께 정리 |
 | admin (관리자 API) | `admin/`, 테스트 `admin/` | 없음. `MemberRole`, `@PreAuthorize` 처리(`ExceptionAdvice` 의 403)는 공통 기능이므로 유지 |
 | notification (SSE 알림) | `notification/`, `config/redis/RedisPubSubConfig.java` | `RedisKeys`: `NOTIFICATION_CHANNEL` (마지막 상수라 앞 줄 끝을 `;` 로 바꾼다), `TodoService`: `TodoCompleteEvent` 발행 줄과 import, `eventPublisher` 필드 |
 

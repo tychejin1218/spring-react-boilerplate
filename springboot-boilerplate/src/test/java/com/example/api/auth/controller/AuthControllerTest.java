@@ -1,24 +1,30 @@
 package com.example.api.auth.controller;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.willDoNothing;
 import static org.mockito.BDDMockito.willThrow;
+import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.cookie;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.example.api.auth.component.RefreshTokenCookie;
 import com.example.api.auth.dto.AuthDto;
 import com.example.api.auth.service.AuthService;
 import com.example.api.common.exception.ApiException;
 import com.example.api.common.type.ApiStatus;
 import com.example.api.support.IntegrationTestSupport;
+import jakarta.servlet.http.Cookie;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestMethodOrder;
+import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
@@ -76,7 +82,12 @@ class AuthControllerTest extends IntegrationTestSupport {
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.statusCode").value("OK"))
         .andExpect(jsonPath("$.data.accessToken").value("accessToken"))
-        .andExpect(jsonPath("$.data.refreshToken").value("refreshToken"));
+        // 리프레시 토큰은 본문에 싣지 않고 HttpOnly 쿠키로만 내려준다
+        .andExpect(jsonPath("$.data.refreshToken").doesNotExist())
+        .andExpect(cookie().value(RefreshTokenCookie.NAME, "refreshToken"))
+        .andExpect(cookie().httpOnly(RefreshTokenCookie.NAME, true))
+        .andExpect(cookie().sameSite(RefreshTokenCookie.NAME, "Strict"))
+        .andExpect(cookie().path(RefreshTokenCookie.NAME, "/api/auth"));
   }
 
   @Test
@@ -101,30 +112,40 @@ class AuthControllerTest extends IntegrationTestSupport {
 
   @Test
   @Order(3)
-  @DisplayName("POST /auth/logout - 성공")
+  @DisplayName("POST /auth/logout - 쿠키의 리프레시 토큰으로 로그아웃하고 쿠키를 지운다")
   void logout_success() throws Exception {
     // given
-    AuthDto.RefreshRequest request = AuthDto.RefreshRequest.builder()
-        .refreshToken("refreshToken")
-        .build();
     willDoNothing().given(authService).logout(any(), any());
 
     // when & then
     mockMvc.perform(post("/auth/logout")
-            .contentType(MediaType.APPLICATION_JSON)
-            .content(objectMapper.writeValueAsString(request)))
+            .cookie(new Cookie(RefreshTokenCookie.NAME, "refreshToken")))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.statusCode").value("OK"))
+        .andExpect(cookie().maxAge(RefreshTokenCookie.NAME, 0));
+
+    ArgumentCaptor<AuthDto.RefreshRequest> captor =
+        ArgumentCaptor.forClass(AuthDto.RefreshRequest.class);
+    verify(authService).logout(captor.capture(), any());
+    assertThat(captor.getValue().getRefreshToken()).isEqualTo("refreshToken");
+  }
+
+  @Test
+  @Order(4)
+  @DisplayName("POST /auth/logout - 쿠키가 없어도 성공으로 응답한다")
+  void logout_withoutCookie() throws Exception {
+    willDoNothing().given(authService).logout(any(), any());
+
+    mockMvc.perform(post("/auth/logout"))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.statusCode").value("OK"));
   }
 
   @Test
-  @Order(4)
-  @DisplayName("POST /auth/token/refresh - 성공")
+  @Order(5)
+  @DisplayName("POST /auth/token/refresh - 쿠키의 리프레시 토큰으로 재발급하고 새 쿠키를 내려준다")
   void refresh_success() throws Exception {
     // given
-    AuthDto.RefreshRequest request = AuthDto.RefreshRequest.builder()
-        .refreshToken("refreshToken")
-        .build();
     AuthDto.TokenResponse tokenResponse = AuthDto.TokenResponse.builder()
         .accessToken("newAccessToken")
         .refreshToken("newRefreshToken")
@@ -133,11 +154,30 @@ class AuthControllerTest extends IntegrationTestSupport {
 
     // when & then
     mockMvc.perform(post("/auth/token/refresh")
-            .contentType(MediaType.APPLICATION_JSON)
-            .content(objectMapper.writeValueAsString(request)))
+            .cookie(new Cookie(RefreshTokenCookie.NAME, "refreshToken")))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.statusCode").value("OK"))
         .andExpect(jsonPath("$.data.accessToken").value("newAccessToken"))
-        .andExpect(jsonPath("$.data.refreshToken").value("newRefreshToken"));
+        .andExpect(jsonPath("$.data.refreshToken").doesNotExist())
+        .andExpect(cookie().value(RefreshTokenCookie.NAME, "newRefreshToken"))
+        .andExpect(cookie().httpOnly(RefreshTokenCookie.NAME, true));
+
+    ArgumentCaptor<AuthDto.RefreshRequest> captor =
+        ArgumentCaptor.forClass(AuthDto.RefreshRequest.class);
+    verify(authService).refresh(captor.capture());
+    assertThat(captor.getValue().getRefreshToken()).isEqualTo("refreshToken");
+  }
+
+  @Test
+  @Order(6)
+  @DisplayName("POST /auth/token/refresh - 쿠키가 없으면 401 이고 쿠키를 새로 내려주지 않는다")
+  void refresh_withoutCookie() throws Exception {
+    willThrow(new ApiException(ApiStatus.AUTH_REFRESH_TOKEN_INVALID))
+        .given(authService).refresh(any());
+
+    mockMvc.perform(post("/auth/token/refresh"))
+        .andExpect(status().isUnauthorized())
+        .andExpect(jsonPath("$.statusCode").value("AUTH_REFRESH_TOKEN_INVALID"))
+        .andExpect(cookie().doesNotExist(RefreshTokenCookie.NAME));
   }
 }

@@ -1,5 +1,6 @@
 package com.example.api.auth.dto;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -28,7 +29,9 @@ public class AuthDto {
     @Schema(description = "액세스 토큰 (Bearer)")
     private String accessToken;
 
-    @Schema(description = "리프레시 토큰")
+    /** 응답 본문에는 싣지 않는다. 컨트롤러가 HttpOnly 쿠키로만 내려준다 */
+    @JsonIgnore
+    @Schema(hidden = true)
     private String refreshToken;
 
     /**
@@ -94,7 +97,9 @@ public class AuthDto {
   }
 
   /**
-   * 토큰 재발급 요청
+   * 토큰 재발급·로그아웃 요청
+   *
+   * <p>요청 본문이 아니라 컨트롤러가 리프레시 토큰 쿠키 값을 담아 서비스에 넘긴다
    */
   @Getter
   @Setter
@@ -104,8 +109,7 @@ public class AuthDto {
   @Schema(description = "토큰 재발급 요청")
   public static class RefreshRequest {
 
-    @Schema(description = "리프레시 토큰")
-    @NotBlank(message = "리프레시 토큰을 입력해주세요.")
+    /** 리프레시 토큰 (쿠키가 없으면 null) */
     private String refreshToken;
   }
 

@@ -64,6 +64,11 @@ springdoc:
   swagger-ui:
     enabled: false
 
+# 리프레시 토큰 쿠키. Secure 는 HTTPS 에서만 전송하게 하며, HTTP 로 띄우는 local 만 끈다
+auth:
+  refresh-cookie:
+    secure: ${AUTH_REFRESH_COOKIE_SECURE:true}
+
 # 세션 만료 정책. 환경별 yml 이나 환경변수로 재정의한다
 # access-token-validity-ms(환경별 yml)는 session-idle-timeout-ms 보다 짧아야 미활동 만료가 동작한다
 jwt:

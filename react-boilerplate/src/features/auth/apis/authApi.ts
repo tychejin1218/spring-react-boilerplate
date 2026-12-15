@@ -1,9 +1,9 @@
 import api from '@/shared/apis/instance';
 import type { ApiResponse } from '@/shared/types/api';
 
+/** Refresh 토큰은 본문에 없다. BE 가 HttpOnly 쿠키로 내려준다 */
 export interface TokenResponse {
   accessToken: string;
-  refreshToken: string;
 }
 
 export interface LoginRequest {
@@ -28,8 +28,8 @@ export const getVerifyEmail = (token: string): Promise<ApiResponse<TokenResponse
 export const postResendVerification = (email: string): Promise<ApiResponse<null>> =>
   api.post<ApiResponse<null>>('/auth/resend-verification', { email }).then((res) => res.data);
 
-export const postLogout = (refreshToken: string): Promise<ApiResponse<null>> =>
-  api.post<ApiResponse<null>>('/auth/logout', { refreshToken }).then((res) => res.data);
+/** Refresh 토큰 쿠키가 요청에 실려 가고, BE 가 그 쿠키를 지운다 */
+export const postLogout = (): Promise<ApiResponse<null>> => api.post<ApiResponse<null>>('/auth/logout').then((res) => res.data);
 
 export interface PasswordResetRequest {
   token: string;

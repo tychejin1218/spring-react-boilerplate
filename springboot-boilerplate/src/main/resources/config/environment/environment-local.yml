@@ -2,6 +2,11 @@
 cors:
   allowed-origins: "http://localhost:5173,http://localhost:80,http://localhost"
 
+# 리프레시 토큰 쿠키. 로컬은 HTTP 라 Secure 를 끈다
+auth:
+  refresh-cookie:
+    secure: false
+
 # Jasypt 설정
 # 암호화 값 생성: ./gradlew jasyptEncrypt --args="<비밀번호> <평문>"
 jasypt:

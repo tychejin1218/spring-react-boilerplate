@@ -24,7 +24,7 @@ describe('EmailVerifyPage', () => {
           });
         }
         const token = fakeToken('verify@example.com');
-        return HttpResponse.json(ok({ accessToken: token, refreshToken: token }));
+        return HttpResponse.json(ok({ accessToken: token }));
       }),
     );
 

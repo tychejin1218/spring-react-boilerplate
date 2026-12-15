@@ -115,7 +115,7 @@ sequenceDiagram
   FE->>API: GET /auth/verify-email?token=...
   API->>R: 토큰 확인 후 삭제
   API->>API: email_verified = true
-  API-->>FE: Access Token + Refresh Token (바로 로그인됨)
+  API-->>FE: Access Token (본문) + Refresh Token (HttpOnly 쿠키), 바로 로그인됨
 ```
 
 - 인증하지 않은 계정으로 로그인하면 403 이 난다. 인증 링크가 만료됐으면 인증 화면의 재발송으로 메일을 다시 받는다 (`POST /auth/resend-verification`).
@@ -125,8 +125,13 @@ sequenceDiagram
 
 | 토큰 | 유효 기간 (local) | 보관 위치 | 용도 |
 |------|-------------------|-----------|------|
-| Access Token | 15분 | 브라우저 localStorage (Zustand persist) | 모든 API 의 `Authorization: Bearer` 헤더 |
-| Refresh Token | 아래 세션 정책을 따름 | 브라우저 localStorage, 서버 Redis 에도 회원당 1개 | Access Token 재발급 |
+| Access Token | 15분 | 브라우저 메모리 (Zustand, 저장하지 않음) | 모든 API 의 `Authorization: Bearer` 헤더 |
+| Refresh Token | 아래 세션 정책을 따름 | HttpOnly 쿠키 `refreshToken`, 서버 Redis 에도 회원당 1개 | Access Token 재발급 |
+
+- 토큰은 localStorage 에 두지 않는다. 화면에 스크립트가 주입돼도(XSS) Refresh Token 은 읽을 수 없고, Access Token 도 저장소에 남지 않는다. localStorage(`user-store`)에는 화면 표시용 사용자 정보만 있다.
+- Refresh Token 쿠키는 `HttpOnly`, `SameSite=Strict`, `Path=/api/auth` 이고, local 을 뺀 환경에서는 `Secure` 다 (`RefreshTokenCookie`). 재발급과 로그아웃 요청에만 실리며, 응답 본문에는 Refresh Token 이 없다.
+- `SameSite=Strict` 라서 FE 와 API 는 같은 사이트(예: `app.example.com` 과 `api.example.com`)에 있어야 한다. 서로 다른 사이트에 두려면 `SameSite=None` 과 CSRF 대책이 따로 필요하다.
+- 새로고침하면 메모리의 Access Token 이 사라진다. 저장된 사용자 정보가 있으면 화면을 그리기 전에 `restoreSession` 이 쿠키로 Access Token 을 다시 받는다. 실패하면 로그아웃 상태로 시작한다.
 
 모든 토큰에는 고유 ID(jti)가 들어간다. 같은 순간에 발급해도 토큰이 서로 달라서 재사용 감지와 차단 목록이 정확하게 동작한다.
 
@@ -149,7 +154,7 @@ sequenceDiagram
   participant R as Redis
   FE->>API: GET /todos (만료된 Access Token)
   API-->>FE: 401
-  FE->>API: POST /auth/token/refresh (Refresh Token)
+  FE->>API: POST /auth/token/refresh (Refresh Token 쿠키, 본문 없음)
   API->>API: 서명, 절대 만료 확인
   API->>R: 저장된 Refresh Token 과 비교
   alt 저장값 없음 (미활동 만료 또는 로그아웃)
@@ -159,7 +164,7 @@ sequenceDiagram
     API-->>FE: 401, 강제 로그아웃
   else 일치
     API->>R: compare-and-set 으로 새 토큰 교체, TTL 30분 연장
-    API-->>FE: 새 Access Token + 새 Refresh Token
+    API-->>FE: 새 Access Token (본문) + 새 Refresh Token (쿠키)
     FE->>API: GET /todos 재시도
   end
 ```
@@ -167,7 +172,7 @@ sequenceDiagram
 - 갱신할 때마다 Refresh Token 도 새로 바뀐다. 예전 토큰이 다시 들어오면 탈취로 보고 그 회원의 세션을 모두 끊는다.
 - 교체는 Redis Lua 스크립트로 "저장값이 같을 때만 바꾸기"를 한 번에 실행한다. 같은 토큰으로 두 요청이 동시에 와도 하나만 성공한다.
 - FE 는 동시에 여러 요청이 401 을 받아도 **갱신 요청을 한 번만** 보내고 나머지는 그 결과를 기다린다.
-- 로그아웃은 Redis 의 Refresh Token 을 지우고, 현재 Access Token 을 남은 유효 시간 동안 차단 목록(`APP:AUTH:ACCESS_TOKEN_DENY:<jti>`)에 올린다. 인증 필터가 매 요청 이 목록을 확인하므로 로그아웃한 Access Token 은 바로 401 이 된다. 토큰이 이미 만료됐어도 로그아웃은 항상 성공으로 응답한다.
+- 로그아웃은 Redis 의 Refresh Token 과 브라우저의 Refresh Token 쿠키를 지우고, 현재 Access Token 을 남은 유효 시간 동안 차단 목록(`APP:AUTH:ACCESS_TOKEN_DENY:<jti>`)에 올린다. 인증 필터가 매 요청 이 목록을 확인하므로 로그아웃한 Access Token 은 바로 401 이 된다. 토큰이 이미 만료됐어도 로그아웃은 항상 성공으로 응답한다.
 - 차단 목록 조회 중 Redis 에 장애가 나면 차단하지 않고 통과시킨다. 서비스 전체가 멈추는 것보다, Access Token 유효 기간 15분 동안의 위험을 감수하는 편이 낫다고 본 선택이다.
 
 ### 4-4. 비밀번호 재설정

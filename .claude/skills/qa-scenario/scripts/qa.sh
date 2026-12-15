@@ -5,7 +5,7 @@
 #   create-user <email> <pw> [ADMIN]   API 로 가입 후 MailHog 메일 토큰으로 인증까지 끝낸 계정 생성
 #   mail-link <email> <verify|reset>   해당 주소로 온 가장 최근 메일의 링크 출력
 #   mail-count <email>                 해당 주소로 온 메일 수
-#   login <email> <pw>                 로그인 응답 JSON 출력 (accessToken, refreshToken)
+#   login <email> <pw>                 로그인 응답 JSON 출력 (accessToken. Refresh 토큰은 쿠키로만 온다)
 #   api <method> <path> [token] [json] BE API 호출. 상태 코드와 본문 출력
 #   sql "<query>"                      MySQL 조회 (boilerplate_db)
 #   redis <redis-cli 인자...>          Redis 명령 실행

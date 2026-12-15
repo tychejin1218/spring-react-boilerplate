@@ -29,8 +29,8 @@ const EmailVerifyPage = () => {
     // 응답은 effect 정리와 관계없이 반영한다. 정리 시점에 응답을 버리면 성공한 인증이 화면에 반영되지 않는다
     getVerifyEmail(token)
       .then((res) => {
-        const { accessToken, refreshToken } = res.data;
-        onLoginSuccess(accessToken, refreshToken);
+        const { accessToken } = res.data;
+        onLoginSuccess(accessToken);
       })
       .catch((err: unknown) => {
         setError(getErrorMessage(err, '인증 링크가 유효하지 않거나 만료되었습니다.'));
