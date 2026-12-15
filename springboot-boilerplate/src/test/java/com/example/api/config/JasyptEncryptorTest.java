@@ -65,13 +65,20 @@ class JasyptEncryptorTest {
 
   @Test
   @Order(4)
-  @DisplayName("다른 비밀번호로 복호화 - 예외 발생")
-  void decrypt_withWrongPassword_throwsException() {
+  @DisplayName("다른 비밀번호로 복호화 - 원문을 얻을 수 없음")
+  void decrypt_withWrongPassword_cannotRecoverPlaintext() {
     PooledPBEStringEncryptor wrongEncryptor = createEncryptor("wrong-password");
     String encrypted = encryptor.encrypt(PLAIN_TEXT);
 
-    assertThatThrownBy(() -> wrongEncryptor.decrypt(encrypted))
-        .isInstanceOf(EncryptionOperationNotPossibleException.class);
+    // AES-CBC 는 틀린 키로 풀어도 마지막 블록의 패딩이 우연히 맞으면(약 1/256) 예외 없이 깨진 문자열을 돌려준다.
+    // 그래서 "항상 예외"가 아니라 "예외가 나거나, 나와도 원문과 다르다"를 확인한다
+    String decrypted;
+    try {
+      decrypted = wrongEncryptor.decrypt(encrypted);
+    } catch (EncryptionOperationNotPossibleException e) {
+      return;
+    }
+    assertThat(decrypted).isNotEqualTo(PLAIN_TEXT);
   }
 
   @Test

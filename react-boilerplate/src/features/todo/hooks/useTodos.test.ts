@@ -1,6 +1,9 @@
 import { renderHook, waitFor, act } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createElement } from 'react';
+import { http, HttpResponse, delay } from 'msw';
+import { env } from '@/app/config/env';
+import { server } from '@/mocks/server';
 import { useTodos, useCreateTodo, useCompleteTodo, useDeleteTodo, useUploadTodoImage } from './useTodos';
 import type { TodoListParams } from '@/features/todo/types/todo';
 
@@ -103,5 +106,40 @@ describe('useUploadTodoImage', () => {
     });
 
     expect(invalidateSpy).toHaveBeenCalled();
+  });
+});
+
+describe('목록을 처음 받는 중에 변경한 경우', () => {
+  it('진행 중인 조회 결과 대신 변경 뒤의 목록을 다시 받는다', async () => {
+    const BASE = env.VITE_API_BASE_URL;
+    const todos = [{ id: 1, title: '기존', completed: false }];
+    let gets = 0;
+    server.use(
+      http.get(`${BASE}/todos`, async () => {
+        gets += 1;
+        const snapshot = [...todos]; // 요청을 받은 시점의 DB 상태
+        await delay(200);
+        return HttpResponse.json({
+          statusCode: 'OK',
+          message: '',
+          data: { content: snapshot, page: 0, size: 10, totalElements: snapshot.length, totalPages: 1, last: true },
+        });
+      }),
+      http.post(`${BASE}/todos`, () => {
+        todos.unshift({ id: 2, title: '새 할 일', completed: false });
+        return HttpResponse.json({ statusCode: 'OK', message: '', data: todos[0] });
+      }),
+    );
+    const { wrapper } = createWrapper();
+    const { result } = renderHook(() => ({ list: useTodos(defaultParams), create: useCreateTodo(defaultParams) }), { wrapper });
+
+    // 첫 조회가 끝나기 전에 추가
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      await result.current.create.mutateAsync({ title: '새 할 일' });
+    });
+
+    await waitFor(() => expect(result.current.list.data?.content.map((t) => t.title)).toEqual(['새 할 일', '기존']));
+    expect(gets).toBe(2);
   });
 });
